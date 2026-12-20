@@ -250,7 +250,7 @@ WITH CHECK (public.is_super_admin());
 
 -- Site Settings: Public SELECT, Admin FULL
 CREATE POLICY "Public read settings" ON public.site_settings FOR SELECT USING (true);
-CREATE POLICY "Admin manage settings" ON public.site_settings FOR ALL USING (public.is_admin_or_editor());
+CREATE POLICY "Super admin manage settings" ON public.site_settings FOR ALL USING (public.is_super_admin()) WITH CHECK (public.is_super_admin());
 
 -- Homepage Sections: Public SELECT active, Admin FULL
 CREATE POLICY "Public read active homepage sections" ON public.homepage_sections FOR SELECT USING (is_active = true OR public.is_admin_or_editor());
@@ -288,8 +288,9 @@ CREATE POLICY "Admin manage gallery items" ON public.gallery_items FOR ALL USING
 
 -- Public Complaints: Public INSERT, Public SELECT if is_public, Admin FULL
 CREATE POLICY "Public insert complaint" ON public.public_complaints FOR INSERT WITH CHECK (true);
-CREATE POLICY "Public read public complaints" ON public.public_complaints FOR SELECT USING (is_public = true OR public.is_admin_or_editor());
-CREATE POLICY "Admin manage complaints" ON public.public_complaints FOR ALL USING (public.is_admin_or_editor());
+CREATE POLICY "Public read public complaints" ON public.public_complaints FOR SELECT USING (is_public = true AND auth.role() = 'anon');
+CREATE POLICY "Super admin read complaints" ON public.public_complaints FOR SELECT USING (public.is_super_admin());
+CREATE POLICY "Super admin manage complaints" ON public.public_complaints FOR ALL USING (public.is_super_admin()) WITH CHECK (public.is_super_admin());
 
 
 -- ========================================================

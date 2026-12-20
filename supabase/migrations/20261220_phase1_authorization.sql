@@ -105,4 +105,21 @@ USING (
     )
 );
 
+-- Site settings and complaint administration are super_admin-only.
+DROP POLICY IF EXISTS "Admin manage settings" ON public.site_settings;
+DROP POLICY IF EXISTS "Super admin manage settings" ON public.site_settings;
+CREATE POLICY "Super admin manage settings" ON public.site_settings
+FOR ALL USING (public.is_super_admin()) WITH CHECK (public.is_super_admin());
+
+DROP POLICY IF EXISTS "Public read public complaints" ON public.public_complaints;
+DROP POLICY IF EXISTS "Admin manage complaints" ON public.public_complaints;
+DROP POLICY IF EXISTS "Super admin read complaints" ON public.public_complaints;
+DROP POLICY IF EXISTS "Super admin manage complaints" ON public.public_complaints;
+CREATE POLICY "Public read public complaints" ON public.public_complaints
+FOR SELECT USING (is_public = true AND auth.role() = 'anon');
+CREATE POLICY "Super admin read complaints" ON public.public_complaints
+FOR SELECT USING (public.is_super_admin());
+CREATE POLICY "Super admin manage complaints" ON public.public_complaints
+FOR ALL USING (public.is_super_admin()) WITH CHECK (public.is_super_admin());
+
 COMMIT;
