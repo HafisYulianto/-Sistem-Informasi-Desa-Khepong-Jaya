@@ -2,9 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { CONTENT_EDITOR_ROLES, requireRole, SUPER_ADMIN_ROLES } from '@/lib/auth/authorization';
 
 export async function saveSiteSettings(key: string, value: any) {
   try {
+    await requireRole(SUPER_ADMIN_ROLES);
     const supabase = await createClient();
     const { error } = await supabase
       .from('site_settings')
@@ -31,6 +33,7 @@ export async function savePage(pageData: {
   blocks: any[];
 }) {
   try {
+    await requireRole(CONTENT_EDITOR_ROLES);
     const supabase = await createClient();
     const { error } = await supabase
       .from('pages')
@@ -51,6 +54,7 @@ export async function savePage(pageData: {
 
 export async function deletePage(id: string, slug: string) {
   try {
+    await requireRole(CONTENT_EDITOR_ROLES);
     const supabase = await createClient();
     const { error } = await supabase.from('pages').delete().eq('id', id);
 
@@ -97,6 +101,7 @@ export async function updateComplaintStatus(
   official_response?: string
 ) {
   try {
+    await requireRole(SUPER_ADMIN_ROLES);
     const supabase = await createClient();
     const { error } = await supabase
       .from('public_complaints')
@@ -119,6 +124,7 @@ export async function updateComplaintStatus(
 
 export async function savePost(post: any) {
   try {
+    await requireRole(CONTENT_EDITOR_ROLES);
     const supabase = await createClient();
     const { error } = await supabase.from('posts').upsert({
       ...post,
@@ -138,6 +144,7 @@ export async function savePost(post: any) {
 
 export async function deletePost(id: string, slug?: string) {
   try {
+    await requireRole(CONTENT_EDITOR_ROLES);
     const supabase = await createClient();
     const { error } = await supabase.from('posts').delete().eq('id', id);
     if (error) return { success: false, error: error.message };
@@ -153,6 +160,7 @@ export async function deletePost(id: string, slug?: string) {
 
 export async function saveUMKM(umkm: any) {
   try {
+    await requireRole(CONTENT_EDITOR_ROLES);
     const supabase = await createClient();
     const { error } = await supabase.from('umkm_products').upsert({
       ...umkm,
@@ -171,6 +179,7 @@ export async function saveUMKM(umkm: any) {
 
 export async function deleteUMKM(id: string) {
   try {
+    await requireRole(CONTENT_EDITOR_ROLES);
     const supabase = await createClient();
     const { error } = await supabase.from('umkm_products').delete().eq('id', id);
     if (error) return { success: false, error: error.message };
@@ -185,6 +194,7 @@ export async function deleteUMKM(id: string) {
 
 export async function saveOfficial(official: any) {
   try {
+    await requireRole(CONTENT_EDITOR_ROLES);
     const supabase = await createClient();
     const { error } = await supabase.from('village_officials').upsert({
       ...official,
@@ -203,6 +213,7 @@ export async function saveOfficial(official: any) {
 
 export async function deleteOfficial(id: string) {
   try {
+    await requireRole(CONTENT_EDITOR_ROLES);
     const supabase = await createClient();
     const { error } = await supabase.from('village_officials').delete().eq('id', id);
     if (error) return { success: false, error: error.message };
@@ -217,6 +228,7 @@ export async function deleteOfficial(id: string) {
 
 export async function saveAPBDes(record: any) {
   try {
+    await requireRole(CONTENT_EDITOR_ROLES);
     const supabase = await createClient();
     const { error } = await supabase.from('apbdes_records').upsert({
       ...record,
@@ -235,6 +247,7 @@ export async function saveAPBDes(record: any) {
 
 export async function deleteAPBDes(id: string) {
   try {
+    await requireRole(CONTENT_EDITOR_ROLES);
     const supabase = await createClient();
     const { error } = await supabase.from('apbdes_records').delete().eq('id', id);
     if (error) return { success: false, error: error.message };
@@ -249,6 +262,7 @@ export async function deleteAPBDes(id: string) {
 
 export async function saveHomepageSection(section: any) {
   try {
+    await requireRole(CONTENT_EDITOR_ROLES);
     const supabase = await createClient();
     const { error } = await supabase.from('homepage_sections').upsert({
       ...section,

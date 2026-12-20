@@ -24,12 +24,12 @@ BEGIN
     VALUES (
         new.id,
         COALESCE(new.raw_user_meta_data->>'full_name', 'Operator Desa'),
-        COALESCE(new.raw_user_meta_data->>'role', 'editor')
+        'editor'
     )
     ON CONFLICT (id) DO NOTHING;
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
@@ -184,15 +184,23 @@ ON CONFLICT (id) DO UPDATE SET public = true;
 CREATE POLICY "Public media access" ON storage.objects
 FOR SELECT USING (bucket_id = 'desa-media');
 
--- Storage Policy: Authenticated Upload/Edit/Delete
-CREATE POLICY "Authenticated user media upload" ON storage.objects
-FOR INSERT WITH CHECK (bucket_id = 'desa-media' AND auth.role() = 'authenticated');
+-- Storage Policy: CMS roles Upload/Edit/Delete
+CREATE POLICY "CMS roles media upload" ON storage.objects
+FOR INSERT WITH CHECK (bucket_id = 'desa-media' AND EXISTS (
+    SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role IN ('super_admin', 'editor')
+));
 
-CREATE POLICY "Authenticated user media update" ON storage.objects
-FOR UPDATE USING (bucket_id = 'desa-media' AND auth.role() = 'authenticated');
+CREATE POLICY "CMS roles media update" ON storage.objects
+FOR UPDATE USING (bucket_id = 'desa-media' AND EXISTS (
+    SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role IN ('super_admin', 'editor')
+)) WITH CHECK (bucket_id = 'desa-media' AND EXISTS (
+    SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role IN ('super_admin', 'editor')
+));
 
-CREATE POLICY "Authenticated user media delete" ON storage.objects
-FOR DELETE USING (bucket_id = 'desa-media' AND auth.role() = 'authenticated');
+CREATE POLICY "CMS roles media delete" ON storage.objects
+FOR DELETE USING (bucket_id = 'desa-media' AND EXISTS (
+    SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role IN ('super_admin', 'editor')
+));
 
 -- ========================================================
 -- ROW LEVEL SECURITY (RLS) POLICIES
@@ -210,7 +218,17 @@ ALTER TABLE public.gallery_albums ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.gallery_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.public_complaints ENABLE ROW LEVEL SECURITY;
 
--- Helper check function for admin/editor
+-- Helper check functions for role authorization
+CREATE OR REPLACE FUNCTION public.is_super_admin()
+RETURNS BOOLEAN AS $$
+BEGIN
+    RETURN EXISTS (
+        SELECT 1 FROM public.profiles
+        WHERE id = auth.uid() AND role = 'super_admin'
+    );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+
 CREATE OR REPLACE FUNCTION public.is_admin_or_editor()
 RETURNS BOOLEAN AS $$
 BEGIN
@@ -222,11 +240,13 @@ BEGIN
         )
     );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
--- Profiles: Public can read basic profile, user can read/update own
-CREATE POLICY "Public read profiles" ON public.profiles FOR SELECT USING (true);
-CREATE POLICY "User update own profile" ON public.profiles FOR UPDATE USING (auth.uid() = id);
+-- Profiles: users can read their own profile; only super_admin can manage profiles/roles
+CREATE POLICY "User read own profile" ON public.profiles FOR SELECT USING (auth.uid() = id);
+CREATE POLICY "Super admin manage profiles" ON public.profiles FOR ALL
+USING (public.is_super_admin())
+WITH CHECK (public.is_super_admin());
 
 -- Site Settings: Public SELECT, Admin FULL
 CREATE POLICY "Public read settings" ON public.site_settings FOR SELECT USING (true);
