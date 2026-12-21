@@ -10,7 +10,8 @@ export async function updateSession(request: NextRequest) {
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
   // If using placeholder credentials, allow demo browsing
-  const isPlaceholder = !url || url.includes('placeholder');
+  const isPlaceholder =
+    !url || !anonKey || url.includes('placeholder') || anonKey.includes('placeholder');
 
   const supabase = createServerClient(url, anonKey, {
     cookies: {
@@ -29,6 +30,7 @@ export async function updateSession(request: NextRequest) {
         );
       },
     },
+    db: { retry: false },
   });
 
   // Admin Route Protection
