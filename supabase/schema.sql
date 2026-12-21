@@ -484,7 +484,23 @@ VALUES
 );
 
 -- F. ANGGARAN APBDES 2026
--- Rincian APBDes belum dimasukkan karena dokumen APBDes resmi belum terverifikasi.
+-- Data dummy sementara untuk kebutuhan tampilan sebelum dokumen APBDes resmi tersedia.
+INSERT INTO public.apbdes_records (fiscal_year, category, subcategory, activity_name, budgeted_amount, realized_amount, notes)
+VALUES
+(2026, 'pendapatan', 'Dana Transfer', 'Dana Desa (DD) APBN', 252561000, 252561000, 'Sumber: APBN Tahun Anggaran 2026'),
+(2026, 'pendapatan', 'Dana Transfer', 'Alokasi Dana Desa (ADD) APBD Kabupaten', 450000000, 337500000, 'Realisasi s.d. Semester II'),
+(2026, 'pendapatan', 'Dana Transfer', 'Bagi Hasil Pajak dan Retribusi Daerah', 35000000, 26250000, 'Realisasi 75%'),
+(2026, 'pendapatan', 'Pendapatan Asli Desa', 'Pendapatan Asli Desa (PADes)', 25000000, 18750000, 'Realisasi 75%'),
+(2026, 'pendapatan', 'Bantuan Keuangan', 'Bantuan Keuangan Provinsi', 50000000, 50000000, 'Realisasi 100%'),
+(2026, 'belanja', 'Bidang Penyelenggaraan Pemerintahan Desa', 'Penghasilan Tetap dan Tunjangan Perangkat Desa', 312000000, 234000000, 'Realisasi 75%'),
+(2026, 'belanja', 'Bidang Pelaksanaan Pembangunan Desa', 'Peningkatan Jalan Lingkungan dan Drainase', 215000000, 180000000, 'Progres fisik 80%'),
+(2026, 'belanja', 'Bidang Pembinaan Kemasyarakatan', 'Kegiatan Keagamaan, Olahraga, dan Kepemudaan', 45000000, 36000000, 'Realisasi 75%'),
+(2026, 'belanja', 'Bidang Pemberdayaan Masyarakat', 'Pelatihan UMKM dan Pengelolaan Sampah', 65000000, 52000000, 'Realisasi 80%'),
+(2026, 'belanja', 'Bidang Penanggulangan Bencana, Darurat, dan Mendesak', 'Bantuan Langsung Tunai Dana Desa (BLT-DD)', 36000000, 36000000, '10 KPM × Rp300.000 × 12 bulan'),
+(2026, 'belanja', 'Bidang Penyelenggaraan Pemerintahan Desa', 'Operasional Kantor dan Kegiatan Desa', 42000000, 31500000, 'Realisasi 75%'),
+(2026, 'belanja', 'Bidang Pelaksanaan Pembangunan Desa', 'Pengadaan Sarana dan Prasarana Posyandu', 30000000, 22500000, 'Realisasi 75%'),
+(2026, 'pembiayaan', 'Penerimaan Pembiayaan', 'SiLPA Tahun Anggaran Sebelumnya', 40000000, 40000000, 'Tercatat dalam kas desa'),
+(2026, 'pembiayaan', 'Pengeluaran Pembiayaan', 'Penyertaan Modal BUMDes', 25000000, 15000000, 'Realisasi 60%');
 
 -- G. PRODUK UMKM DESA
 INSERT INTO public.umkm_products (name, category, description, price, owner_name, whatsapp_number, images, is_active)
