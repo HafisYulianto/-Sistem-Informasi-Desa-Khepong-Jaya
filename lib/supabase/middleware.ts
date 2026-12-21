@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { ADMIN_DEMO_COOKIE, ADMIN_DEMO_COOKIE_VALUE } from '@/lib/auth/demo-session';
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -36,16 +37,20 @@ export async function updateSession(request: NextRequest) {
   // Admin Route Protection
   const pathname = request.nextUrl.pathname;
   if (pathname.startsWith('/admin')) {
+    let isAuthorized = false;
+
     if (isPlaceholder) {
-      // In local demo mode without configured keys, allow previewing admin panel
-      return supabaseResponse;
+      // Mode demo: tetap wajib melewati halaman login terlebih dahulu.
+      isAuthorized =
+        request.cookies.get(ADMIN_DEMO_COOKIE)?.value === ADMIN_DEMO_COOKIE_VALUE;
+    } else {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      isAuthorized = Boolean(user);
     }
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
+    if (!isAuthorized) {
       const url = request.nextUrl.clone();
       url.pathname = '/login';
       url.searchParams.set('redirect', pathname);

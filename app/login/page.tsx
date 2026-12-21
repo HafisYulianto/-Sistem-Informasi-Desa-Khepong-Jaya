@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Lock, Mail, ArrowRight, ShieldCheck, AlertCircle, ArrowLeft } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { isDemoAuthMode, setDemoAdminSession } from '@/lib/auth/demo-session';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,6 +13,16 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const demoMode = isDemoAuthMode();
+
+  const goToAdmin = () => {
+    const redirectParam = new URLSearchParams(window.location.search).get('redirect');
+    const target =
+      redirectParam && redirectParam.startsWith('/admin') ? redirectParam : '/admin';
+    router.push(target);
+    router.refresh();
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,21 +36,26 @@ export default function LoginPage() {
     });
 
     if (error) {
-      // In local development or placeholder mode, inform the user or allow direct demo entry
-      if (process.env.NEXT_PUBLIC_SUPABASE_URL?.includes('placeholder')) {
-        router.push('/admin');
+      // Mode demo lokal: anggap verifikasi berhasil dan buat sesi login.
+      if (demoMode) {
+        setDemoAdminSession();
+        goToAdmin();
         return;
       }
       setErrorMsg(error.message);
       setLoading(false);
     } else {
-      router.push('/admin');
-      router.refresh();
+      goToAdmin();
     }
   };
 
   const handleDemoBypass = () => {
-    router.push('/admin');
+    if (!demoMode) {
+      setErrorMsg('Mode demo tidak tersedia. Silakan masuk dengan akun administrator.');
+      return;
+    }
+    setDemoAdminSession();
+    goToAdmin();
   };
 
   const inputClass =
@@ -118,14 +134,16 @@ export default function LoginPage() {
           </form>
 
           <div className="space-y-3 border-t border-slate-100 pt-5 text-center">
-            <button
-              type="button"
-              onClick={handleDemoBypass}
-              className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-100 py-2.5 text-xs font-bold text-slate-700 transition-all hover:bg-slate-200"
-            >
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              <span>Masuk Langsung (Mode Demo / Pratinjau)</span>
-            </button>
+            {demoMode && (
+              <button
+                type="button"
+                onClick={handleDemoBypass}
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-100 py-2.5 text-xs font-bold text-slate-700 transition-all hover:bg-slate-200"
+              >
+                <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                <span>Masuk Langsung (Mode Demo / Pratinjau)</span>
+              </button>
+            )}
             <div>
               <Link
                 href="/"
