@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import ComplaintSection from '@/components/complaints/ComplaintSection';
+import PageHero from '@/components/public/PageHero';
 import { PublicComplaint } from '@/lib/types/database';
 
 export const metadata = {
@@ -26,23 +27,18 @@ export default async function PengaduanPage() {
   }
 
   return (
-    <div className="py-12 sm:py-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        {/* Header */}
-        <div className="border-b border-slate-200 pb-6">
-          <span className="text-xs font-bold text-primary uppercase tracking-widest">
-            Keterbukaan Pelayanan
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-black text-slate-800 tracking-tight mt-1">
-            Layanan Aspirasi & Pengaduan Warga Desa
-          </h1>
-          <p className="text-slate-500 mt-2 text-sm sm:text-base">
-            Saluran langsung warga Desa Khepong Jaya untuk menyampaikan saran pembangunan, pengaduan fasilitas umum, dan aspirasi kemasyarakatan.
-          </p>
-        </div>
+    <div>
+      <PageHero
+        eyebrow="Keterbukaan Pelayanan"
+        title="Layanan Aspirasi & Pengaduan Warga Desa"
+        description="Saluran langsung warga Desa Khepong Jaya untuk menyampaikan saran pembangunan, pengaduan fasilitas umum, dan aspirasi kemasyarakatan."
+      />
 
-        {/* Complaint Component */}
-        <ComplaintSection initialComplaints={complaints} />
+      <div className="relative overflow-hidden py-14 sm:py-20">
+        <div className="pointer-events-none absolute inset-0 bg-soft-grid-dark opacity-40" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <ComplaintSection initialComplaints={complaints} />
+        </div>
       </div>
     </div>
   );

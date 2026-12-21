@@ -1,7 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowUpRight, ArrowDownLeft, Wallet, CheckCircle2, AlertCircle } from 'lucide-react';
+import {
+  ArrowUpRight,
+  ArrowDownLeft,
+  Wallet,
+  CheckCircle2,
+  AlertCircle,
+  FileSpreadsheet,
+} from 'lucide-react';
 import { APBDesRecord } from '@/lib/types/database';
 
 interface APBDesViewProps {
@@ -13,8 +20,20 @@ export default function APBDesView({ records }: APBDesViewProps) {
 
   if (records.length === 0) {
     return (
-      <div className="bg-white rounded-3xl border border-slate-200 p-8 text-center text-sm text-slate-500">
-        Rincian APBDes Tahun Anggaran 2026 belum tersedia.
+      <div className="relative overflow-hidden rounded-[2rem] border border-slate-200/70 bg-white p-10 text-center shadow-soft sm:p-14">
+        <div className="pointer-events-none absolute inset-0 bg-soft-grid-dark opacity-40" />
+        <div className="relative mx-auto max-w-md space-y-4">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-light text-primary">
+            <FileSpreadsheet className="h-8 w-8" />
+          </div>
+          <h2 className="font-heading text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
+            Rincian APBDes Belum Tersedia
+          </h2>
+          <p className="text-sm leading-relaxed text-slate-500">
+            Rincian APBDes Tahun Anggaran 2026 belum tersedia. Dokumen akan dipublikasikan setelah
+            data resmi terverifikasi.
+          </p>
+        </div>
       </div>
     );
   }
@@ -47,106 +66,92 @@ export default function APBDesView({ records }: APBDesViewProps) {
   };
 
   const filteredRecords =
-    activeTab === 'all'
-      ? records
-      : records.filter((r) => r.category === activeTab);
+    activeTab === 'all' ? records : records.filter((r) => r.category === activeTab);
+
+  const summaryCards = [
+    {
+      label: 'Pendapatan Desa',
+      value: totalPendapatanRealisasi,
+      target: totalPendapatanAnggaran,
+      targetLabel: 'Dari target',
+      percentLabel: 'Realisasi',
+      percent: calcPercentage(totalPendapatanRealisasi, totalPendapatanAnggaran),
+      badgeClass: 'bg-emerald-50 text-emerald-700',
+      iconWrapClass: 'bg-emerald-500/10 text-emerald-600',
+      barClass: 'bg-emerald-500',
+      icon: ArrowDownLeft,
+    },
+    {
+      label: 'Belanja & Pembangunan',
+      value: totalBelanjaRealisasi,
+      target: totalBelanjaAnggaran,
+      targetLabel: 'Dari alokasi',
+      percentLabel: 'Terserap',
+      percent: calcPercentage(totalBelanjaRealisasi, totalBelanjaAnggaran),
+      badgeClass: 'bg-rose-50 text-rose-700',
+      iconWrapClass: 'bg-rose-500/10 text-rose-600',
+      barClass: 'bg-rose-500',
+      icon: ArrowUpRight,
+    },
+    {
+      label: 'Pembiayaan Desa (SiLPA)',
+      value: totalPembiayaanRealisasi,
+      target: totalPembiayaanAnggaran,
+      targetLabel: 'Dari target',
+      percentLabel: 'Realisasi',
+      percent: calcPercentage(totalPembiayaanRealisasi, totalPembiayaanAnggaran),
+      badgeClass: 'bg-amber-50 text-amber-700',
+      iconWrapClass: 'bg-amber-500/10 text-amber-600',
+      barClass: 'bg-amber-500',
+      icon: Wallet,
+    },
+  ];
 
   return (
     <div className="space-y-12">
       {/* 3 Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Pendapatan Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
-              Pendapatan Desa
-            </span>
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
-              <ArrowDownLeft className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="text-2xl sm:text-3xl font-black text-slate-800">
-            Rp {totalPendapatanRealisasi.toLocaleString('id-ID')}
-          </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Dari target: Rp {totalPendapatanAnggaran.toLocaleString('id-ID')}
-          </p>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {summaryCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <div
+              key={card.label}
+              className="group relative overflow-hidden rounded-3xl border border-slate-200/70 bg-white p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-card sm:p-8"
+            >
+              <div className="mb-5 flex items-center justify-between gap-3">
+                <span
+                  className={`rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider ${card.badgeClass}`}
+                >
+                  {card.label}
+                </span>
+                <div
+                  className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${card.iconWrapClass}`}
+                >
+                  <Icon className="h-5 w-5" />
+                </div>
+              </div>
+              <div className="font-heading text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+                Rp {card.value.toLocaleString('id-ID')}
+              </div>
+              <p className="mt-1 text-xs text-slate-500">
+                {card.targetLabel}: Rp {card.target.toLocaleString('id-ID')}
+              </p>
 
-          <div className="mt-6 space-y-1.5">
-            <div className="flex justify-between text-xs font-semibold text-slate-600">
-              <span>Realisasi</span>
-              <span>{calcPercentage(totalPendapatanRealisasi, totalPendapatanAnggaran)}%</span>
+              <div className="mt-6 space-y-1.5">
+                <div className="flex justify-between text-xs font-semibold text-slate-600">
+                  <span>{card.percentLabel}</span>
+                  <span>{card.percent}%</span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className={`h-full rounded-full transition-all duration-1000 ${card.barClass}`}
+                    style={{ width: `${card.percent}%` }}
+                  />
+                </div>
+              </div>
             </div>
-            <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-emerald-500 rounded-full transition-all duration-1000"
-                style={{ width: `${calcPercentage(totalPendapatanRealisasi, totalPendapatanAnggaran)}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Belanja Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-3 py-1 rounded-full">
-              Belanja & Pembangunan
-            </span>
-            <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center">
-              <ArrowUpRight className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="text-2xl sm:text-3xl font-black text-slate-800">
-            Rp {totalBelanjaRealisasi.toLocaleString('id-ID')}
-          </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Dari alokasi: Rp {totalBelanjaAnggaran.toLocaleString('id-ID')}
-          </p>
-
-          <div className="mt-6 space-y-1.5">
-            <div className="flex justify-between text-xs font-semibold text-slate-600">
-              <span>Terserap</span>
-              <span>{calcPercentage(totalBelanjaRealisasi, totalBelanjaAnggaran)}%</span>
-            </div>
-            <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-rose-500 rounded-full transition-all duration-1000"
-                style={{ width: `${calcPercentage(totalBelanjaRealisasi, totalBelanjaAnggaran)}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Pembiayaan Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-3 py-1 rounded-full">
-              Pembiayaan Desa (SiLPA)
-            </span>
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center">
-              <Wallet className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="text-2xl sm:text-3xl font-black text-slate-800">
-            Rp {totalPembiayaanRealisasi.toLocaleString('id-ID')}
-          </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Dari target: Rp {totalPembiayaanAnggaran.toLocaleString('id-ID')}
-          </p>
-
-          <div className="mt-6 space-y-1.5">
-            <div className="flex justify-between text-xs font-semibold text-slate-600">
-              <span>Realisasi</span>
-              <span>{calcPercentage(totalPembiayaanRealisasi, totalPembiayaanAnggaran)}%</span>
-            </div>
-            <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-amber-500 rounded-full transition-all duration-1000"
-                style={{ width: `${calcPercentage(totalPembiayaanRealisasi, totalPembiayaanAnggaran)}%` }}
-              />
-            </div>
-          </div>
-        </div>
+          );
+        })}
       </div>
 
       {/* Filter Tabs */}
@@ -160,10 +165,10 @@ export default function APBDesView({ records }: APBDesViewProps) {
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key as any)}
-            className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+            className={`rounded-xl px-5 py-2.5 text-xs font-bold transition-all sm:text-sm ${
               activeTab === tab.key
                 ? 'bg-primary text-white shadow-md'
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
             }`}
           >
             {tab.label}
@@ -172,12 +177,12 @@ export default function APBDesView({ records }: APBDesViewProps) {
       </div>
 
       {/* Breakdown Table */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-soft">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-600 text-xs uppercase font-extrabold border-b border-slate-200">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-extrabold uppercase text-slate-600">
               <tr>
-                <th className="px-6 py-4">Kategori & Sub-Kategori</th>
+                <th className="px-6 py-4">Kategori &amp; Sub-Kategori</th>
                 <th className="px-6 py-4">Rincian Kegiatan</th>
                 <th className="px-6 py-4 text-right">Anggaran (Pagu)</th>
                 <th className="px-6 py-4 text-right">Realisasi</th>
@@ -187,7 +192,10 @@ export default function APBDesView({ records }: APBDesViewProps) {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredRecords.map((item) => {
-                const percent = calcPercentage(Number(item.realized_amount), Number(item.budgeted_amount));
+                const percent = calcPercentage(
+                  Number(item.realized_amount),
+                  Number(item.budgeted_amount)
+                );
                 const categoryBadge =
                   item.category === 'pendapatan'
                     ? 'bg-emerald-50 text-emerald-700'
@@ -196,18 +204,18 @@ export default function APBDesView({ records }: APBDesViewProps) {
                     : 'bg-amber-50 text-amber-700';
 
                 return (
-                  <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
+                  <tr key={item.id} className="transition-colors hover:bg-slate-50/80">
                     <td className="px-6 py-4">
-                      <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${categoryBadge} mb-1`}>
+                      <span
+                        className={`mb-1 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${categoryBadge}`}
+                      >
                         {item.category}
                       </span>
-                      <div className="font-semibold text-slate-700 text-xs">
+                      <div className="text-xs font-semibold text-slate-700">
                         {item.subcategory}
                       </div>
                     </td>
-                    <td className="px-6 py-4 font-bold text-slate-800">
-                      {item.activity_name}
-                    </td>
+                    <td className="px-6 py-4 font-bold text-slate-800">{item.activity_name}</td>
                     <td className="px-6 py-4 text-right font-medium text-slate-600">
                       Rp {Number(item.budgeted_amount).toLocaleString('id-ID')}
                     </td>
@@ -215,18 +223,16 @@ export default function APBDesView({ records }: APBDesViewProps) {
                       Rp {Number(item.realized_amount).toLocaleString('id-ID')}
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-xs font-extrabold text-slate-800">
+                      <div className="inline-flex items-center space-x-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-800">
                         {percent >= 100 ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
                         ) : (
-                          <AlertCircle className="w-3.5 h-3.5 text-amber-500" />
+                          <AlertCircle className="h-3.5 w-3.5 text-amber-500" />
                         )}
                         <span>{percent}%</span>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-xs text-slate-500">
-                      {item.notes || '-'}
-                    </td>
+                    <td className="px-6 py-4 text-xs text-slate-500">{item.notes || '-'}</td>
                   </tr>
                 );
               })}

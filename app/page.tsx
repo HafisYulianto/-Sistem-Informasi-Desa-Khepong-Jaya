@@ -43,23 +43,28 @@ export default async function HomePage() {
 
           case 'custom_section':
             return (
-              <section key={section.id} className="py-16 bg-white border-b border-slate-100">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <section
+                key={section.id}
+                className="relative overflow-hidden border-y border-slate-100 bg-white py-16 sm:py-20"
+              >
+                <div className="pointer-events-none absolute inset-0 bg-soft-grid-dark opacity-40" />
+                <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                   {section.title && (
-                    <div className="text-center max-w-2xl mx-auto mb-10">
-                      <h2 className="text-3xl font-extrabold text-slate-800">
+                    <div className="mx-auto mb-10 max-w-2xl text-center">
+                      <h2 className="font-heading text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
                         {section.title}
                       </h2>
                       {section.subtitle && (
-                        <p className="text-slate-500 mt-2 text-sm">
+                        <p className="mt-3 text-sm leading-relaxed text-slate-500 sm:text-base">
                           {section.subtitle}
                         </p>
                       )}
+                      <div className="mx-auto mt-5 h-1 w-16 rounded-full bg-gradient-to-r from-primary to-accent" />
                     </div>
                   )}
                   {section.content?.html && (
                     <div
-                      className="prose-desa max-w-4xl mx-auto text-slate-700"
+                      className="prose-desa mx-auto max-w-4xl rounded-3xl border border-slate-100 bg-white/80 p-6 text-slate-700 shadow-sm sm:p-10"
                       dangerouslySetInnerHTML={{ __html: section.content.html }}
                     />
                   )}

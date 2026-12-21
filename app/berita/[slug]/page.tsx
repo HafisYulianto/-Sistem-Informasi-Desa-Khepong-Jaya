@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Calendar, Eye, ArrowLeft, Share2 } from 'lucide-react';
+import { Calendar, Eye, ArrowLeft, Newspaper } from 'lucide-react';
 import { getPostBySlug, getSiteIdentity } from '@/lib/data/api';
 
 interface PostDetailPageProps {
@@ -36,45 +36,58 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
   }
 
   return (
-    <div className="py-12 sm:py-16">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Back Link */}
-        <div>
+    <div className="pb-16 sm:pb-24">
+      {/* Article Header */}
+      <section className="relative overflow-hidden bg-slate-950 pb-16 pt-10 text-white sm:pb-20 sm:pt-12">
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950" />
+        <div className="absolute inset-0 bg-soft-grid opacity-50" />
+        <div className="pointer-events-none absolute -top-24 right-[-6%] h-72 w-72 rounded-full bg-primary/25 blur-3xl" />
+        <div className="pointer-events-none absolute bottom-[-8rem] left-[-4%] h-64 w-64 rounded-full bg-accent/15 blur-3xl" />
+
+        <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <Link
             href="/berita"
-            className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-500 hover:text-primary transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold text-slate-200 backdrop-blur-sm transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="h-4 w-4" />
             <span>Kembali ke Warta Berita</span>
           </Link>
-        </div>
 
-        {/* Post Header */}
-        <div className="space-y-4">
-          {post.category_name && (
-            <span className="inline-block px-3 py-1 bg-primary-light text-primary text-xs font-bold rounded-full">
-              {post.category_name}
-            </span>
-          )}
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-800 tracking-tight leading-tight">
-            {post.title}
-          </h1>
-          <div className="flex items-center space-x-4 text-xs text-slate-400 border-b border-slate-200 pb-6">
-            <span className="flex items-center space-x-1">
-              <Calendar className="w-4 h-4" />
-              <span>{new Date(post.published_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-            </span>
-            <span>•</span>
-            <span className="flex items-center space-x-1">
-              <Eye className="w-4 h-4" />
-              <span>{post.views_count} tayangan</span>
-            </span>
+          <div className="mt-8 space-y-5">
+            {post.category_name && (
+              <span className="inline-block rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-emerald-200">
+                {post.category_name}
+              </span>
+            )}
+            <h1 className="font-heading text-3xl font-black leading-tight tracking-tight text-white sm:text-5xl">
+              {post.title}
+            </h1>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-300">
+              <span className="flex items-center gap-1.5">
+                <Calendar className="h-4 w-4 text-emerald-400" />
+                <span>
+                  {new Date(post.published_at).toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })}
+                </span>
+              </span>
+              <span className="h-1 w-1 rounded-full bg-slate-500" />
+              <span className="flex items-center gap-1.5">
+                <Eye className="h-4 w-4 text-emerald-400" />
+                <span>{post.views_count} tayangan</span>
+              </span>
+            </div>
           </div>
         </div>
+        <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-primary via-accent to-primary" />
+      </section>
 
+      <div className="relative mx-auto -mt-10 max-w-4xl px-4 sm:px-6 lg:px-8">
         {/* Featured Image */}
-        {post.thumbnail_url && (
-          <div className="relative w-full h-[380px] sm:h-[480px] rounded-3xl overflow-hidden shadow-md">
+        {post.thumbnail_url ? (
+          <div className="relative h-[280px] w-full overflow-hidden rounded-[2rem] border-4 border-white bg-slate-100 shadow-card sm:h-[420px]">
             <Image
               src={post.thumbnail_url}
               alt={post.title}
@@ -84,23 +97,31 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
               sizes="(max-width: 896px) 100vw, 896px"
             />
           </div>
+        ) : (
+          <div className="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-[2rem] border-4 border-white bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 shadow-card">
+            <div className="absolute inset-0 bg-soft-grid opacity-40" />
+            <Newspaper className="relative h-16 w-16 text-emerald-300/30" />
+          </div>
         )}
 
         {/* Content Body */}
-        <div
-          className="prose-desa text-slate-700 bg-white p-8 sm:p-10 rounded-3xl border border-slate-100 shadow-sm text-base sm:text-lg leading-relaxed"
+        <article
+          className="prose-desa mt-8 rounded-[2rem] border border-slate-200/70 bg-white p-6 text-base leading-relaxed text-slate-700 shadow-soft sm:p-10 sm:text-lg"
           dangerouslySetInnerHTML={{ __html: post.content }}
         />
 
         {/* Extra Gallery Photos if available */}
         {post.gallery_urls && post.gallery_urls.length > 0 && (
-          <div className="space-y-4 pt-6">
-            <h3 className="font-bold text-lg text-slate-800">
+          <div className="mt-10 space-y-5">
+            <h3 className="font-heading text-xl font-black text-slate-900">
               Dokumentasi Foto Tambahan
             </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               {post.gallery_urls.map((imgUrl, i) => (
-                <div key={i} className="relative h-44 rounded-xl overflow-hidden shadow-sm">
+                <div
+                  key={i}
+                  className="relative h-44 overflow-hidden rounded-2xl border border-slate-200/70 shadow-sm"
+                >
                   <Image
                     src={imgUrl}
                     alt={`Dokumentasi ${i + 1}`}
@@ -113,6 +134,16 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
             </div>
           </div>
         )}
+
+        <div className="mt-10 flex justify-center">
+          <Link
+            href="/berita"
+            className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-6 py-3 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-primary hover:shadow-glow"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Lihat Berita Lainnya</span>
+          </Link>
+        </div>
       </div>
     </div>
   );
