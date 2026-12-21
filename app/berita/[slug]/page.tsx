@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Calendar, Eye, ArrowLeft, Newspaper } from 'lucide-react';
+import { Calendar, Eye, ArrowLeft, ExternalLink, Newspaper } from 'lucide-react';
 import { getPostBySlug, getSiteIdentity } from '@/lib/data/api';
 
 interface PostDetailPageProps {
@@ -135,7 +135,18 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
           </div>
         )}
 
-        <div className="mt-10 flex justify-center">
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+          {post.external_url && (
+            <a
+              href={post.external_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-bold text-white shadow-glow transition-all hover:-translate-y-0.5 hover:bg-primary-hover"
+            >
+              <span>Baca Artikel Asli</span>
+              <ExternalLink className="h-4 w-4" />
+            </a>
+          )}
           <Link
             href="/berita"
             className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-6 py-3 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-primary hover:shadow-glow"

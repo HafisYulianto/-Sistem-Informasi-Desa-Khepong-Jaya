@@ -120,6 +120,7 @@ export interface Post {
   published_at: string;
   views_count: number;
   created_at: string;
+  external_url?: string | null;
 }
 
 export interface APBDesRecord {
