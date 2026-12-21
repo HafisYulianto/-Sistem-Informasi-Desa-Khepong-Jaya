@@ -11,6 +11,14 @@ interface APBDesViewProps {
 export default function APBDesView({ records }: APBDesViewProps) {
   const [activeTab, setActiveTab] = useState<'all' | 'pendapatan' | 'belanja' | 'pembiayaan'>('all');
 
+  if (records.length === 0) {
+    return (
+      <div className="bg-white rounded-3xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+        Rincian APBDes Tahun Anggaran 2026 belum tersedia.
+      </div>
+    );
+  }
+
   // Calculate totals
   const totalPendapatanAnggaran = records
     .filter((r) => r.category === 'pendapatan')

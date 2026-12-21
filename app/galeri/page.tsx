@@ -27,6 +27,11 @@ export default async function GaleriPage() {
         </div>
 
         {/* Albums Stack */}
+        {albums.length === 0 && (
+          <div className="bg-white rounded-3xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+            Belum ada dokumentasi kegiatan yang dipublikasikan.
+          </div>
+        )}
         <div className="space-y-16">
           {albums.map((album) => (
             <div key={album.id} className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-10 space-y-6">

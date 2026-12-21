@@ -99,7 +99,7 @@ export default function HomeFeedSection({ posts, umkm }: HomeFeedSectionProps) {
               Transparansi APBDes Tahun Anggaran 2026
             </h2>
             <p className="text-slate-200 text-base leading-relaxed">
-              Pemerintah Desa Khepong Jaya membuka secara transparan seluruh rincian pos Pendapatan, Belanja Pembangunan, dan Pembiayaan demi akuntabilitas pengelolaan dana desa.
+              Rincian Pendapatan, Belanja Pembangunan, dan Pembiayaan APBDes Tahun Anggaran 2026 dipublikasikan setelah dokumen resmi tersedia.
             </p>
             <div className="pt-2">
               <Link
@@ -173,7 +173,9 @@ export default function HomeFeedSection({ posts, umkm }: HomeFeedSectionProps) {
                     <div>
                       <span className="text-xs text-slate-400 block">Harga</span>
                       <span className="font-extrabold text-primary text-base">
-                        Rp {Number(item.price).toLocaleString('id-ID')}
+                        {Number(item.price) > 0
+                          ? `Rp ${Number(item.price).toLocaleString('id-ID')}`
+                          : 'Tanya pemilik'}
                       </span>
                     </div>
 

@@ -72,7 +72,9 @@ export default async function UMKMPage() {
                       Harga Produk
                     </span>
                     <span className="text-xl font-black text-primary">
-                      Rp {Number(item.price).toLocaleString('id-ID')}
+                      {Number(item.price) > 0
+                        ? `Rp ${Number(item.price).toLocaleString('id-ID')}`
+                        : 'Tanya pemilik'}
                     </span>
                   </div>
 

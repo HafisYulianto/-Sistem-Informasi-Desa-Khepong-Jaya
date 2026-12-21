@@ -31,38 +31,40 @@ export default function Footer({ identity, footer }: FooterProps) {
             <p className="text-sm text-slate-400 leading-relaxed">
               {footer.about_text}
             </p>
-            <div className="flex items-center space-x-3 pt-2">
-              {footer.social_media.facebook && (
-                <a
-                  href={footer.social_media.facebook}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 hover:text-white hover:bg-primary transition-all"
-                >
-                  <Facebook className="w-4 h-4" />
-                </a>
-              )}
-              {footer.social_media.instagram && (
-                <a
-                  href={footer.social_media.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 hover:text-white hover:bg-primary transition-all"
-                >
-                  <Instagram className="w-4 h-4" />
-                </a>
-              )}
-              {footer.social_media.youtube && (
-                <a
-                  href={footer.social_media.youtube}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 hover:text-white hover:bg-primary transition-all"
-                >
-                  <Youtube className="w-4 h-4" />
-                </a>
-              )}
-            </div>
+            {(footer.social_media.facebook || footer.social_media.instagram || footer.social_media.youtube) && (
+              <div className="flex items-center space-x-3 pt-2">
+                {footer.social_media.facebook && (
+                  <a
+                    href={footer.social_media.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 hover:text-white hover:bg-primary transition-all"
+                  >
+                    <Facebook className="w-4 h-4" />
+                  </a>
+                )}
+                {footer.social_media.instagram && (
+                  <a
+                    href={footer.social_media.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 hover:text-white hover:bg-primary transition-all"
+                  >
+                    <Instagram className="w-4 h-4" />
+                  </a>
+                )}
+                {footer.social_media.youtube && (
+                  <a
+                    href={footer.social_media.youtube}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 hover:text-white hover:bg-primary transition-all"
+                  >
+                    <Youtube className="w-4 h-4" />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Quick Links */}
@@ -113,24 +115,28 @@ export default function Footer({ identity, footer }: FooterProps) {
               <MapPin className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
               <span>{footer.office_address}</span>
             </div>
-            <div className="flex items-center space-x-3 text-sm text-slate-400">
-              <Phone className="w-4 h-4 text-primary flex-shrink-0" />
-              <a
-                href={`https://wa.me/${footer.whatsapp.replace(/[^0-9]/g, '')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-white transition-colors flex items-center space-x-1"
-              >
-                <span>WhatsApp: {footer.whatsapp}</span>
-                <ExternalLink className="w-3 h-3 ml-1 text-slate-500" />
-              </a>
-            </div>
-            <div className="flex items-center space-x-3 text-sm text-slate-400">
-              <Mail className="w-4 h-4 text-primary flex-shrink-0" />
-              <a href={`mailto:${footer.email}`} className="hover:text-white transition-colors">
-                {footer.email}
-              </a>
-            </div>
+            {footer.whatsapp && (
+              <div className="flex items-center space-x-3 text-sm text-slate-400">
+                <Phone className="w-4 h-4 text-primary flex-shrink-0" />
+                <a
+                  href={`https://wa.me/${footer.whatsapp.replace(/[^0-9]/g, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors flex items-center space-x-1"
+                >
+                  <span>WhatsApp: {footer.whatsapp}</span>
+                  <ExternalLink className="w-3 h-3 ml-1 text-slate-500" />
+                </a>
+              </div>
+            )}
+            {footer.email && (
+              <div className="flex items-center space-x-3 text-sm text-slate-400">
+                <Mail className="w-4 h-4 text-primary flex-shrink-0" />
+                <a href={`mailto:${footer.email}`} className="hover:text-white transition-colors">
+                  {footer.email}
+                </a>
+              </div>
+            )}
           </div>
 
           {/* Map Embed */}

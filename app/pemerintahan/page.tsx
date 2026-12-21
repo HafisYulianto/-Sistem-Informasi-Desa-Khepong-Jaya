@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { Award, UserCheck } from 'lucide-react';
+import { Award, UserCheck, User } from 'lucide-react';
 import { getVillageOfficials } from '@/lib/data/api';
 
 export const metadata = {
@@ -34,14 +34,20 @@ export default async function PemerintahanPage() {
         {kades && (
           <div className="max-w-md mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-lg p-8 text-center relative overflow-hidden group">
             <div className="absolute top-0 inset-x-0 h-2 bg-primary" />
-            <div className="relative w-44 h-56 mx-auto rounded-2xl overflow-hidden shadow-md border-4 border-white mb-5 group-hover:scale-105 transition-transform">
-              <Image
-                src={kades.photo_url || 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&auto=format&fit=crop&q=80'}
-                alt={kades.name}
-                fill
-                className="object-cover"
-                sizes="176px"
-              />
+            <div className="relative w-44 h-56 mx-auto rounded-2xl overflow-hidden shadow-md border-4 border-white mb-5 group-hover:scale-105 transition-transform bg-slate-100">
+              {kades.photo_url ? (
+                <Image
+                  src={kades.photo_url}
+                  alt={kades.name}
+                  fill
+                  className="object-cover"
+                  sizes="176px"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-slate-300">
+                  <User className="w-20 h-20" />
+                </div>
+              )}
             </div>
             <span className="inline-block px-3 py-1 bg-primary-light text-primary text-xs font-extrabold rounded-full mb-2">
               {kades.position}
@@ -61,43 +67,51 @@ export default async function PemerintahanPage() {
         )}
 
         {/* Other Officials Grid */}
-        <div>
-          <h3 className="text-center text-xs uppercase font-extrabold tracking-widest text-slate-400 mb-8">
-            Perangkat & Pelaksana Teknis Desa
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {otherOfficials.map((officer) => (
-              <div
-                key={officer.id}
-                className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 text-center hover:shadow-lg transition-all hover:-translate-y-1"
-              >
-                <div className="relative w-36 h-48 mx-auto rounded-2xl overflow-hidden shadow border-2 border-slate-100 mb-4">
-                  <Image
-                    src={officer.photo_url || 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&auto=format&fit=crop&q=80'}
-                    alt={officer.name}
-                    fill
-                    className="object-cover"
-                    sizes="144px"
-                  />
-                </div>
-                <span className="inline-block px-2.5 py-0.5 bg-slate-100 text-slate-700 text-[11px] font-bold rounded-full mb-1.5">
-                  {officer.position}
-                </span>
-                <h4 className="font-extrabold text-slate-800 text-base">
-                  {officer.name}
-                </h4>
-                {officer.nip && (
-                  <p className="text-[11px] text-slate-400 mt-0.5">
-                    NIP: {officer.nip}
+        {otherOfficials.length > 0 && (
+          <div>
+            <h3 className="text-center text-xs uppercase font-extrabold tracking-widest text-slate-400 mb-8">
+              Perangkat & Pelaksana Teknis Desa
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              {otherOfficials.map((officer) => (
+                <div
+                  key={officer.id}
+                  className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 text-center hover:shadow-lg transition-all hover:-translate-y-1"
+                >
+                  <div className="relative w-36 h-48 mx-auto rounded-2xl overflow-hidden shadow border-2 border-slate-100 mb-4 bg-slate-100">
+                    {officer.photo_url ? (
+                      <Image
+                        src={officer.photo_url}
+                        alt={officer.name}
+                        fill
+                        className="object-cover"
+                        sizes="144px"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-slate-300">
+                        <User className="w-16 h-16" />
+                      </div>
+                    )}
+                  </div>
+                  <span className="inline-block px-2.5 py-0.5 bg-slate-100 text-slate-700 text-[11px] font-bold rounded-full mb-1.5">
+                    {officer.position}
+                  </span>
+                  <h4 className="font-extrabold text-slate-800 text-base">
+                    {officer.name}
+                  </h4>
+                  {officer.nip && (
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      NIP: {officer.nip}
+                    </p>
+                  )}
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    Periode: {officer.period || '2021 - 2027'}
                   </p>
-                )}
-                <p className="text-[11px] text-slate-500 mt-1">
-                  Periode: {officer.period || '2021 - 2027'}
-                </p>
-              </div>
-            ))}
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
