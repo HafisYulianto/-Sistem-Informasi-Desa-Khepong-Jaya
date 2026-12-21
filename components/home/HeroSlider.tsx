@@ -40,7 +40,7 @@ export default function HeroSlider({ slides }: HeroSliderProps) {
   };
 
   return (
-    <section className="relative h-[540px] w-full overflow-hidden bg-slate-950 sm:h-[620px] lg:h-[680px]">
+    <section className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-slate-950">
       {slides.map((slide, index) => {
         const isActive = index === current;
         return (
@@ -68,8 +68,8 @@ export default function HeroSlider({ slides }: HeroSliderProps) {
             </div>
 
             {/* Content */}
-            <div className="absolute inset-0 z-20 flex items-center">
-              <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="absolute inset-0 z-20 flex flex-col justify-center">
+              <div className="mx-auto w-full max-w-7xl px-4 pb-24 pt-28 sm:px-6 sm:pb-28 sm:pt-36 lg:px-8">
                 <div
                   key={`${current}-${index}`}
                   className={`max-w-3xl space-y-6 text-white ${

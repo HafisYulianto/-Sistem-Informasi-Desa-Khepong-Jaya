@@ -35,6 +35,7 @@ export default function Navbar({ identity, navigation }: NavbarProps) {
     (route) => pathname === route || pathname.startsWith(`${route}/`)
   );
   const isGlassLight = scrolled || !hasDarkHero;
+  const headerTopClass = !hasDarkHero || scrolled ? 'pt-3 sm:pt-4' : 'pt-8 sm:pt-12';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -75,8 +76,7 @@ export default function Navbar({ identity, navigation }: NavbarProps) {
       {!hasDarkHero && <div aria-hidden="true" className="h-[70px] sm:h-[78px]" />}
 
       <header
-        className={`fixed inset-x-0 top-0 z-50 px-3 transition-all duration-300 sm:px-6 ${scrolled ? 'pt-3 sm:pt-4' : 'pt-5 sm:pt-7'
-          }`}
+        className={`fixed inset-x-0 top-0 z-50 px-3 transition-all duration-300 sm:px-6 ${headerTopClass}`}
       >
         <div className="mx-auto max-w-7xl">
           <div
