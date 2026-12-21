@@ -9,6 +9,7 @@ interface Slide {
   title: string;
   subtitle: string;
   bg_image: string;
+  bg_position?: string;
   cta_text?: string;
   cta_link?: string;
 }
@@ -57,11 +58,13 @@ export default function HeroSlider({ slides }: HeroSliderProps) {
                 fill
                 priority={index === 0}
                 className={`object-cover ${isActive ? 'animate-slowZoom' : 'scale-105'}`}
+                style={slide.bg_position ? { objectPosition: slide.bg_position } : undefined}
                 sizes="100vw"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/75 to-slate-950/20" />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/10 to-slate-950/40" />
-              <div className="absolute inset-0 bg-soft-grid opacity-30" />
+              <div className="absolute inset-0 bg-slate-950/15" />
+              <div className="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-950/40 to-slate-950/10" />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-slate-950/20" />
+              <div className="absolute inset-0 bg-soft-grid opacity-20" />
             </div>
 
             {/* Content */}
@@ -107,7 +110,7 @@ export default function HeroSlider({ slides }: HeroSliderProps) {
       {/* Controls */}
       {slides.length > 1 && (
         <>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32 bg-gradient-to-t from-slate-950/80 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32 bg-gradient-to-t from-slate-950/55 to-transparent" />
 
           <button
             onClick={prevSlide}

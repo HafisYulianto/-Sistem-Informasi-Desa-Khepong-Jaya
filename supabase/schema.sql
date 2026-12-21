@@ -356,14 +356,15 @@ VALUES
             {
                 "title": "Khepong Jaya Menuju Desa Digital",
                 "subtitle": "Akses informasi pemerintahan, anggaran desa, dan layanan publik secara mudah dari mana saja.",
-                "bg_image": "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600&auto=format&fit=crop&q=80",
+                "bg_image": "/images/hero-gotong-royong.jpg",
+                "bg_position": "50% 68%",
                 "cta_text": "Layanan Pengaduan",
                 "cta_link": "/pengaduan"
             },
             {
                 "title": "Transparansi Dana Desa & APBDes",
                 "subtitle": "Keterbukaan informasi realisasi anggaran desa untuk kemakmuran seluruh warga.",
-                "bg_image": "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=1600&auto=format&fit=crop&q=80",
+                "bg_image": "/images/hero-kantor-desa.jpg",
                 "cta_text": "Lihat Anggaran",
                 "cta_link": "/apbdes"
             }
@@ -465,7 +466,7 @@ VALUES
     '25 Mahasiswa UTI Bantu Desa Khepong Jaya Olah Sampah Jadi Produk Bernilai',
     'mahasiswa-uti-olah-sampah-khepong-jaya',
     (SELECT id FROM public.categories WHERE slug = 'kegiatan-warga' LIMIT 1),
-    NULL,
+    '/images/berita-mahasiswa-uti.jpg',
     '<p>Sebanyak 25 mahasiswa Universitas Teknokrat Indonesia melaksanakan Program Aksara Mahasiswa Berdampak 2026 di Desa Khepong Jaya. Mereka menerapkan teknologi Digital Smart Composter untuk mengolah sampah organik menjadi kompos serta mesin pencacah plastik dan pembuatan paving block.</p><p>Program ini menargetkan produksi 150 kg kompos dan 80 kg paving block per bulan melalui BUMDes desa bersama Karang Taruna. Kegiatan tersebut mendapat pendampingan langsung dari Kepala Desa Khepong Jaya.</p>',
     'published',
     '2026-11-20T09:00:00Z',

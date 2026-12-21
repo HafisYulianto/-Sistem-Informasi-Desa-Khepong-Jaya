@@ -207,8 +207,50 @@ export default function Footer({ identity, footer }: FooterProps) {
           </div>
         </div>
 
+        {/* Program supporter */}
+        <div className="mt-12 flex flex-col items-center justify-between gap-5 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-5 sm:flex-row sm:px-6">
+          <p className="max-w-xl text-center text-xs leading-relaxed text-slate-400 sm:text-left">
+            Website ini dipersembahkan oleh{' '}
+            <span className="font-semibold text-slate-200">Pemerintah Desa Khepong Jaya</span>{' '}
+            melalui dukungan{' '}
+            <span className="font-semibold text-emerald-300">Program Aksara Kemdiktisaintek</span>.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm">
+              <Image
+                src="/images/partners/bima-icon.png"
+                alt="Logo BIMA Kemdiktisaintek"
+                width={1024}
+                height={1024}
+                className="h-full w-full object-contain"
+                sizes="40px"
+              />
+            </div>
+            <div className="flex h-10 items-center justify-center rounded-xl bg-white px-3 py-2 shadow-sm">
+              <Image
+                src="/images/partners/bima-kemdiktisaintek.png"
+                alt="Logo BIMA Kemdiktisaintek"
+                width={2550}
+                height={770}
+                className="h-5 w-auto object-contain sm:h-6"
+                sizes="160px"
+              />
+            </div>
+            <div className="flex h-10 items-center justify-center rounded-xl bg-white px-3 py-2 shadow-sm">
+              <Image
+                src="/images/partners/diktisaintek-berdampak.png"
+                alt="Logo Diktisaintek Berdampak"
+                width={1630}
+                height={481}
+                className="h-5 w-auto object-contain sm:h-6"
+                sizes="150px"
+              />
+            </div>
+          </div>
+        </div>
+
         {/* Bottom copyright */}
-        <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-7 text-center text-xs text-slate-500 sm:flex-row sm:text-left">
+        <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-7 text-center text-xs text-slate-500 sm:flex-row sm:text-left">
           <p>
             © {new Date().getFullYear()}{' '}
             <span className="font-semibold text-slate-300">{identity.village_name}</span>. Seluruh
