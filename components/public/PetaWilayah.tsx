@@ -110,19 +110,18 @@ export default function PetaWilayah() {
           {/* Action Bar */}
           <div className="flex flex-col items-start justify-between gap-3 border-t border-slate-100 bg-white px-5 py-3.5 sm:flex-row sm:items-center sm:px-6">
             <p className="text-xs font-medium text-slate-500">
-              Sumber: Esri World Imagery &amp;{' '}
-              {hasGeoJson ? 'Data Batas Wilayah GeoJSON' : 'Koordinat Referensi Wilayah'}
+              Sumber: Batas Administrasi BNPB / Rupabumi &amp; Esri World Imagery
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5">
               <a
-                href="https://www.google.com/maps/search/?api=1&query=-5.6067,105.1128"
+                href="https://rupabumi.com/earth/KHEPONG+JAYA"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-all hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
               >
                 <Map className="h-3.5 w-3.5 text-slate-500" />
-                <span>Buka di Google Maps</span>
+                <span>Buka di Rupabumi Earth</span>
                 <ExternalLink className="h-3 w-3 text-slate-400" />
               </a>
 
@@ -170,9 +169,9 @@ export default function PetaWilayah() {
               <span>Koordinat Wilayah</span>
             </div>
             <p className="mt-3 font-heading text-lg font-black text-slate-900">
-              5°36&prime;24&Prime; LS, 105°06&prime;46&Prime; BT
+              5°36&prime;07&Prime; LS, 105°07&prime;58&Prime; BT
             </p>
-            <p className="mt-1 text-xs text-slate-500">Titik referensi wilayah desa</p>
+            <p className="mt-1 text-xs text-slate-500">Kode Desa: 1809052025</p>
           </div>
 
           <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-soft">

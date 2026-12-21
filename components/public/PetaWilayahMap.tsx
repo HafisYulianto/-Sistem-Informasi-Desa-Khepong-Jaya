@@ -16,8 +16,8 @@ import type { GeoJsonObject } from 'geojson';
 import { Globe2, Loader2 } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 
-// Koordinat referensi wilayah Desa Khepong Jaya, Kec. Padang Cermin, Kab. Pesawaran
-export const KHEPONG_JAYA_CENTER: LatLngExpression = [-5.6067, 105.1128];
+// Koordinat pusat poligon resmi Desa Khepong Jaya (KODE_DESA: 1809052025)
+export const KHEPONG_JAYA_CENTER: LatLngExpression = [-5.601806, 105.132674];
 const DEFAULT_ZOOM = 14;
 export const GEOJSON_URL = '/data/khepong-jaya.geojson';
 
@@ -181,6 +181,27 @@ export default function PetaWilayahMap({
               key="khepong-jaya-boundary"
               data={boundaryData}
               style={BOUNDARY_STYLE}
+              onEachFeature={(feature, layer) => {
+                const props = feature.properties as
+                  | {
+                      NAMA_KEL?: string;
+                      NAMA_KEC?: string;
+                      NAMA_KAB?: string;
+                      KODE_DESA_?: string | number;
+                    }
+                  | null
+                  | undefined;
+                if (props?.NAMA_KEL) {
+                  layer.bindPopup(
+                    `<div style="font-family:var(--font-sans);min-width:170px;line-height:1.45">
+                      <div style="font-weight:800;font-size:13px;color:#0f172a">Desa ${props.NAMA_KEL}</div>
+                      <div style="font-size:11px;color:#475569">Kec. ${props.NAMA_KEC ?? '-'}</div>
+                      <div style="font-size:11px;color:#475569">${props.NAMA_KAB ?? '-'}</div>
+                      ${props.KODE_DESA_ ? `<div style="margin-top:4px;font-size:10px;color:#64748b">Kode Desa: ${props.KODE_DESA_}</div>` : ''}
+                    </div>`
+                  );
+                }
+              }}
             />
             <FitBounds data={boundaryData} />
           </>
