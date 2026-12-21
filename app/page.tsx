@@ -1,4 +1,9 @@
-import { getHomepageSections, getPosts, getUMKMProducts } from '@/lib/data/api';
+import {
+  getHomepageSections,
+  getPosts,
+  getUMKMProducts,
+  getAPBDesRecords,
+} from '@/lib/data/api';
 import HeroSlider from '@/components/home/HeroSlider';
 import GreetingKades from '@/components/home/GreetingKades';
 import StatisticsSection from '@/components/home/StatisticsSection';
@@ -6,10 +11,11 @@ import HomeFeedSection from '@/components/home/HomeFeedSection';
 import PetaWilayah from '@/components/public/PetaWilayah';
 
 export default async function HomePage() {
-  const [sections, posts, umkm] = await Promise.all([
+  const [sections, posts, umkm, apbdes] = await Promise.all([
     getHomepageSections(),
     getPosts(3),
     getUMKMProducts(),
+    getAPBDesRecords(2026),
   ]);
 
   return (
@@ -79,7 +85,7 @@ export default async function HomePage() {
       })}
 
       {/* Latest news feed & UMKM Showcase */}
-      <HomeFeedSection posts={posts} umkm={umkm} />
+      <HomeFeedSection posts={posts} umkm={umkm} apbdes={apbdes} />
 
       {/* Interactive Village Boundary Map */}
       <PetaWilayah />

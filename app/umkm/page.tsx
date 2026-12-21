@@ -82,15 +82,22 @@ export default async function UMKMPage() {
                         </span>
                       </div>
 
-                      <a
-                        href={`https://wa.me/${item.whatsapp_number.replace(/[^0-9]/g, '')}?text=Halo%20${encodeURIComponent(item.owner_name)},%20saya%20tertarik%20dengan%20produk%20*${encodeURIComponent(item.name)}*%20yang%20tercantum%20di%20Website%20Resmi%20Desa%20Khepong%20Jaya.%20Apakah%20stok%20tersedia?`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3 text-xs font-extrabold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-md"
-                      >
-                        <MessageCircle className="h-4 w-4" />
-                        <span>Pesan via WA</span>
-                      </a>
+                      {item.whatsapp_number.replace(/[^0-9]/g, '') ? (
+                        <a
+                          href={`https://wa.me/${item.whatsapp_number.replace(/[^0-9]/g, '')}?text=Halo%20${encodeURIComponent(item.owner_name)},%20saya%20tertarik%20dengan%20produk%20*${encodeURIComponent(item.name)}*%20yang%20tercantum%20di%20Website%20Resmi%20Desa%20Khepong%20Jaya.%20Apakah%20stok%20tersedia?`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3 text-xs font-extrabold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-md"
+                        >
+                          <MessageCircle className="h-4 w-4" />
+                          <span>Pesan via WA</span>
+                        </a>
+                      ) : (
+                        <span className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-semibold text-slate-400">
+                          <MessageCircle className="h-4 w-4" />
+                          <span>Kontak belum tersedia</span>
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>

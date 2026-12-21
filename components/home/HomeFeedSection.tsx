@@ -5,13 +5,13 @@ import {
   ArrowRight,
   ExternalLink,
   ShoppingBag,
-  PieChart,
+  MessageCircle,
   Newspaper,
   Store,
   Sparkles,
-  ShieldCheck,
 } from 'lucide-react';
-import { Post, UMKMProduct } from '@/lib/types/database';
+import { APBDesRecord, Post, UMKMProduct } from '@/lib/types/database';
+import APBDesBanner from '@/components/home/APBDesBanner';
 
 function getSourceLabel(url?: string | null): string | null {
   if (!url) return null;
@@ -25,9 +25,10 @@ function getSourceLabel(url?: string | null): string | null {
 interface HomeFeedSectionProps {
   posts: Post[];
   umkm: UMKMProduct[];
+  apbdes: APBDesRecord[];
 }
 
-export default function HomeFeedSection({ posts, umkm }: HomeFeedSectionProps) {
+export default function HomeFeedSection({ posts, umkm, apbdes }: HomeFeedSectionProps) {
   return (
     <section className="relative overflow-hidden bg-[#f7f8f4] py-20 sm:py-24">
       <div className="pointer-events-none absolute inset-0 bg-soft-grid-dark opacity-50" />
@@ -150,35 +151,7 @@ export default function HomeFeedSection({ posts, umkm }: HomeFeedSectionProps) {
         </div>
 
         {/* 2. CALLOUT BANNER APBDES TRANSPARANSI */}
-        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 p-8 text-white shadow-card sm:p-12">
-          <div className="pointer-events-none absolute inset-0 bg-soft-grid opacity-30" />
-          <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-emerald-400/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-accent/15 blur-3xl" />
-          <PieChart className="pointer-events-none absolute -bottom-8 right-8 hidden h-56 w-56 text-white/[0.05] lg:block" />
-
-          <div className="relative z-10 max-w-3xl space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-emerald-200 backdrop-blur-sm">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Keterbukaan Anggaran Desa</span>
-            </div>
-            <h2 className="font-heading text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl">
-              Transparansi APBDes Tahun Anggaran 2026
-            </h2>
-            <p className="max-w-2xl text-base leading-relaxed text-emerald-100/80">
-              Rincian Pendapatan, Belanja Pembangunan, dan Pembiayaan APBDes Tahun Anggaran 2026
-              dipublikasikan setelah dokumen resmi tersedia.
-            </p>
-            <div className="pt-2">
-              <Link
-                href="/apbdes"
-                className="group inline-flex items-center gap-2.5 rounded-2xl bg-accent px-6 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:bg-amber-400"
-              >
-                <span>Buka Rincian &amp; Grafik APBDes</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
-          </div>
-        </div>
+        <APBDesBanner records={apbdes} />
 
         {/* 3. FEATURED UMKM */}
         <div>
@@ -258,15 +231,22 @@ export default function HomeFeedSection({ posts, umkm }: HomeFeedSectionProps) {
                         </span>
                       </div>
 
-                      <a
-                        href={`https://wa.me/${item.whatsapp_number.replace(/[^0-9]/g, '')}?text=Halo%20${encodeURIComponent(item.owner_name)},%20saya%20tertarik%20dengan%20produk%20${encodeURIComponent(item.name)}%20di%20Website%20Desa%20Khepong%20Jaya.`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-md"
-                      >
-                        <ShoppingBag className="h-3.5 w-3.5" />
-                        <span>Pesan via WA</span>
-                      </a>
+                      {item.whatsapp_number.replace(/[^0-9]/g, '') ? (
+                        <a
+                          href={`https://wa.me/${item.whatsapp_number.replace(/[^0-9]/g, '')}?text=Halo%20${encodeURIComponent(item.owner_name)},%20saya%20tertarik%20dengan%20produk%20${encodeURIComponent(item.name)}%20di%20Website%20Desa%20Khepong%20Jaya.`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-md"
+                        >
+                          <ShoppingBag className="h-3.5 w-3.5" />
+                          <span>Pesan via WA</span>
+                        </a>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[11px] font-semibold text-slate-400">
+                          <MessageCircle className="h-3.5 w-3.5" />
+                          <span>Kontak belum tersedia</span>
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>

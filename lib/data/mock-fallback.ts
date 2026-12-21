@@ -356,14 +356,54 @@ export const fallbackAPBDes: APBDesRecord[] = [
 
 export const fallbackUMKM: UMKMProduct[] = [
   {
+    id: 'u4',
+    name: 'Lyla Jati Meubel',
+    category: 'Mebel & Furnitur',
+    description:
+      'Toko mebel dan furnitur kayu jati yang dikelola Arif Hardianto, menyediakan berbagai perabot rumah tangga berbahan kayu jati. Alamat: Jl. Way Ratai, Dusun Gubuk Genteng, RT 001/002 No. 55, Desa Khepong Jaya.',
+    price: 0,
+    owner_name: 'Arif Hardianto',
+    whatsapp_number: '6285381487658',
+    images: ['/images/umkm/lyla-jati-meubel.jpg'],
+    is_active: true,
+    created_at: new Date().toISOString(),
+  },
+  {
+    id: 'u3',
+    name: 'Kedai Uncu',
+    category: 'Makanan & Minuman',
+    description:
+      'Kedai jajanan rumahan yang menyajikan seblak, mie jebew, basreng, tempura chili oil, burger mini, corndog, dan pisang kembung. Bebas bahan pengawet. Alamat: Jl. Padang Cermin, Desa Khepong Jaya No. 47.',
+    price: 0,
+    owner_name: 'Uncu Ratna',
+    whatsapp_number: '6285893592161',
+    images: ['/images/umkm/kedai-uncu-seblak.jpg'],
+    is_active: true,
+    created_at: new Date().toISOString(),
+  },
+  {
+    id: 'u2',
+    name: 'Kios Pakan Burung Pak Rizki',
+    category: 'Hewan Peliharaan',
+    description:
+      'Menyediakan aneka pakan burung berbagai merek, milet & biji-bijian mix, kroto segar, sangkar burung berbagai ukuran, vitamin & obat-obatan, serta perlengkapan dan aksesoris burung.',
+    price: 0,
+    owner_name: 'Pak Rizki',
+    whatsapp_number: '',
+    images: ['/images/umkm/kios-pakan-burung-pak-rizki.jpg'],
+    is_active: true,
+    created_at: new Date().toISOString(),
+  },
+  {
     id: 'u1',
     name: 'Cilok Tamong',
     category: 'Makanan & Minuman',
-    description: 'Usaha cilok rumahan warga Dusun Khepong Induk yang dirintis sejak 2022 oleh Riski Andriantoni. Alamat usaha: Jl. Padang Cermin, Dusun Khepong Induk, Khepong Jaya.',
+    description:
+      'Usaha cilok rumahan warga Dusun Khepong Induk yang dirintis sejak 2022 oleh Riski Andriantoni. Alamat usaha: Jl. Padang Cermin, Dusun Khepong Induk, Khepong Jaya.',
     price: 0,
     owner_name: 'Riski Andriantoni',
     whatsapp_number: '6283867719661',
-    images: [],
+    images: ['/images/umkm/cilok-tamong-logo.jpg'],
     is_active: true,
     created_at: new Date().toISOString(),
   },

@@ -38,7 +38,7 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
   return (
     <div className="pb-16 sm:pb-24">
       {/* Article Header */}
-      <section className="relative overflow-hidden bg-slate-950 pb-16 pt-10 text-white sm:pb-20 sm:pt-12">
+      <section className="relative overflow-hidden bg-slate-950 pb-16 pt-28 text-white sm:pb-20 sm:pt-36">
         <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950" />
         <div className="absolute inset-0 bg-soft-grid opacity-50" />
         <div className="pointer-events-none absolute -top-24 right-[-6%] h-72 w-72 rounded-full bg-primary/25 blur-3xl" />

@@ -506,13 +506,43 @@ VALUES
 INSERT INTO public.umkm_products (name, category, description, price, owner_name, whatsapp_number, images, is_active)
 VALUES
 (
+    'Lyla Jati Meubel',
+    'Mebel & Furnitur',
+    'Toko mebel dan furnitur kayu jati yang dikelola Arif Hardianto, menyediakan berbagai perabot rumah tangga berbahan kayu jati. Alamat: Jl. Way Ratai, Dusun Gubuk Genteng, RT 001/002 No. 55, Desa Khepong Jaya.',
+    0,
+    'Arif Hardianto',
+    '6285381487658',
+    '["/images/umkm/lyla-jati-meubel.jpg"]'::jsonb,
+    true
+),
+(
+    'Kedai Uncu',
+    'Makanan & Minuman',
+    'Kedai jajanan rumahan yang menyajikan seblak, mie jebew, basreng, tempura chili oil, burger mini, corndog, dan pisang kembung. Bebas bahan pengawet. Alamat: Jl. Padang Cermin, Desa Khepong Jaya No. 47.',
+    0,
+    'Uncu Ratna',
+    '6285893592161',
+    '["/images/umkm/kedai-uncu-seblak.jpg"]'::jsonb,
+    true
+),
+(
+    'Kios Pakan Burung Pak Rizki',
+    'Hewan Peliharaan',
+    'Menyediakan aneka pakan burung berbagai merek, milet & biji-bijian mix, kroto segar, sangkar burung berbagai ukuran, vitamin & obat-obatan, serta perlengkapan dan aksesoris burung.',
+    0,
+    'Pak Rizki',
+    '',
+    '["/images/umkm/kios-pakan-burung-pak-rizki.jpg"]'::jsonb,
+    true
+),
+(
     'Cilok Tamong',
     'Makanan & Minuman',
     'Usaha cilok rumahan warga Dusun Khepong Induk yang dirintis sejak 2022 oleh Riski Andriantoni. Alamat usaha: Jl. Padang Cermin, Dusun Khepong Induk, Khepong Jaya.',
     0,
     'Riski Andriantoni',
     '6283867719661',
-    '[]'::jsonb,
+    '["/images/umkm/cilok-tamong-logo.jpg"]'::jsonb,
     true
 );
 

@@ -15,7 +15,7 @@ export default function PageHero({ eyebrow, title, description }: PageHeroProps)
       <div className="absolute -top-28 right-[-8%] h-80 w-80 rounded-full bg-primary/25 blur-3xl" />
       <div className="absolute -bottom-36 left-[-6%] h-72 w-72 rounded-full bg-accent/15 blur-3xl" />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14 pt-28 sm:pb-20 sm:pt-36">
         <div className="max-w-3xl space-y-4">
           <div className="inline-flex items-center space-x-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-200 backdrop-blur-md">
             <Sparkles className="w-3.5 h-3.5 text-accent-light" />
