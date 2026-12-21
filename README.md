@@ -52,7 +52,7 @@ Seluruh elemen website—mulai dari identitas desa, warna tema CSS, susunan menu
 * Dilengkapi kalkulasi otomatis persentase penyerapan anggaran, progress bar visual, dan tabel rincian transaksi per bidang.
 
 ### 5. 🛍️ Potensi Desa & Katalog UMKM
-* Galeri produk lokal unggulan warga (kopi robusta petik merah, olahan keripik, kerajinan bambu).
+* Galeri produk lokal unggulan warga (Cilok Tamong).
 * Fitur pemesanan langsung ke **WhatsApp resmi pemilik usaha** lengkap dengan format pesan otomatis.
 
 ### 6. 📢 Layanan Aspirasi & Pengaduan Warga

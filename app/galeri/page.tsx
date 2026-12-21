@@ -1,6 +1,7 @@
 import Image from 'next/image';
-import { Camera, Video } from 'lucide-react';
+import { Camera } from 'lucide-react';
 import { getGalleryAlbums } from '@/lib/data/api';
+import PageHero from '@/components/public/PageHero';
 
 export const metadata = {
   title: 'Galeri Foto & Video Kegiatan',
@@ -11,69 +12,85 @@ export default async function GaleriPage() {
   const albums = await getGalleryAlbums();
 
   return (
-    <div className="py-12 sm:py-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        {/* Header */}
-        <div className="border-b border-slate-200 pb-6">
-          <span className="text-xs font-bold text-primary uppercase tracking-widest">
-            Dokumentasi Desa
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-black text-slate-800 tracking-tight mt-1">
-            Galeri Kegiatan & Potret Desa
-          </h1>
-          <p className="text-slate-500 mt-2 text-sm sm:text-base">
-            Kumpulan momen gotong royong, musyawarah desa, pembangunan infrastruktur, dan seni budaya warga.
-          </p>
-        </div>
+    <div>
+      <PageHero
+        eyebrow="Dokumentasi Desa"
+        title="Galeri Kegiatan & Potret Desa"
+        description="Kumpulan momen gotong royong, musyawarah desa, pembangunan infrastruktur, dan seni budaya warga."
+      />
 
-        {/* Albums Stack */}
-        <div className="space-y-16">
-          {albums.map((album) => (
-            <div key={album.id} className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-10 space-y-6">
-              <div>
-                <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-primary-light text-primary text-xs font-bold mb-2">
-                  <Camera className="w-3.5 h-3.5" />
-                  <span>Album Dokumentasi</span>
-                </div>
-                <h2 className="text-2xl font-black text-slate-800">
-                  {album.title}
-                </h2>
-                {album.description && (
-                  <p className="text-slate-600 text-sm mt-1 max-w-3xl">
-                    {album.description}
-                  </p>
-                )}
+      <div className="relative overflow-hidden py-14 sm:py-20">
+        <div className="pointer-events-none absolute inset-0 bg-soft-grid-dark opacity-40" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {albums.length === 0 ? (
+            <div className="rounded-[2rem] border border-slate-200/70 bg-white p-12 text-center shadow-soft">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-light text-primary">
+                <Camera className="h-8 w-8" />
               </div>
-
-              {/* Photos in Album */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {(album.items && album.items.length > 0 ? album.items : [{ media_url: album.cover_url, caption: album.title }]).map((item: any, idx: number) => (
-                  <div key={idx} className="group rounded-2xl overflow-hidden border border-slate-100 shadow-sm bg-slate-50">
-                    <div className="relative h-56 w-full overflow-hidden">
-                      {item.media_url ? (
-                        <Image
-                          src={item.media_url}
-                          alt={item.caption || 'Foto Dokumentasi'}
-                          fill
-                          className="object-cover group-hover:scale-105 transition-transform duration-500"
-                          sizes="(max-width: 768px) 100vw, 33vw"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-slate-300">
-                          <Camera className="w-10 h-10" />
-                        </div>
-                      )}
+              <h2 className="font-heading text-xl font-black text-slate-900">
+                Dokumentasi Belum Tersedia
+              </h2>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-500">
+                Belum ada dokumentasi kegiatan yang dipublikasikan.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-10">
+              {albums.map((album) => (
+                <div
+                  key={album.id}
+                  className="space-y-6 rounded-[2rem] border border-slate-200/70 bg-white p-6 shadow-soft sm:p-10"
+                >
+                  <div>
+                    <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-primary-light px-3 py-1 text-xs font-bold text-primary">
+                      <Camera className="h-3.5 w-3.5" />
+                      <span>Album Dokumentasi</span>
                     </div>
-                    {item.caption && (
-                      <div className="p-4 bg-white text-xs text-slate-600 font-medium">
-                        {item.caption}
-                      </div>
+                    <h2 className="font-heading text-2xl font-black text-slate-900">
+                      {album.title}
+                    </h2>
+                    {album.description && (
+                      <p className="mt-1 max-w-3xl text-sm text-slate-600">{album.description}</p>
                     )}
                   </div>
-                ))}
-              </div>
+
+                  {/* Photos in Album */}
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {(album.items && album.items.length > 0
+                      ? album.items
+                      : [{ media_url: album.cover_url, caption: album.title }]
+                    ).map((item: any, idx: number) => (
+                      <div
+                        key={idx}
+                        className="group overflow-hidden rounded-2xl border border-slate-100 bg-slate-50 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
+                      >
+                        <div className="relative h-56 w-full overflow-hidden">
+                          {item.media_url ? (
+                            <Image
+                              src={item.media_url}
+                              alt={item.caption || 'Foto Dokumentasi'}
+                              fill
+                              className="object-cover transition-transform duration-700 group-hover:scale-105"
+                              sizes="(max-width: 768px) 100vw, 33vw"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center text-slate-300">
+                              <Camera className="h-10 w-10" />
+                            </div>
+                          )}
+                        </div>
+                        {item.caption && (
+                          <div className="bg-white p-4 text-xs font-medium text-slate-600">
+                            {item.caption}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
+          )}
         </div>
       </div>
     </div>

@@ -15,19 +15,19 @@ export default function AdminMediaPage() {
       created_at: '2026-11-18',
     },
     {
-      name: 'foto-kades-resmi.webp',
+      name: 'foto-kegiatan-1.webp',
       url: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&auto=format&fit=crop&q=80',
       size: '112 KB',
       created_at: '2026-11-17',
     },
     {
-      name: 'produk-kopi-robusta.webp',
+      name: 'foto-kegiatan-2.webp',
       url: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&auto=format&fit=crop&q=80',
       size: '95 KB',
       created_at: '2026-11-16',
     },
     {
-      name: 'musrenbangdes-2026.webp',
+      name: 'foto-kegiatan-3.webp',
       url: 'https://images.unsplash.com/photo-1577495508048-b635879837f1?w=800&auto=format&fit=crop&q=80',
       size: '185 KB',
       created_at: '2026-11-15',

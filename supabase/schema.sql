@@ -286,7 +286,7 @@ VALUES
         "subdistrict": "Padang Cermin",
         "district": "Pesawaran",
         "province": "Lampung",
-        "tagline": "Maju, Mandiri, Berbudaya, dan Sejahtera",
+        "tagline": "Menuju Desa Khepong Jaya Sejahtera, Maju, dan Bermartabat",
         "logo_url": "/logo.png",
         "favicon_url": "/logo.png",
         "meta_title": "Portal Resmi Desa Khepong Jaya - Transparan & Melayani",
@@ -335,15 +335,11 @@ VALUES
     'footer',
     '{
         "about_text": "Website resmi Pemerintahan Desa Khepong Jaya yang dikembangkan sebagai wujud transparansi publik dan pelayanan prima kepada seluruh warga masyarakat.",
-        "office_address": "Jl. Raya Lintas Desa No. 12, Khepong Jaya, Kec. Padang Jaya, Kab. Bengkulu Utara",
-        "whatsapp": "081234567890",
-        "email": "halo@khepongjaya.desa.id",
-        "maps_embed": "https://maps.google.com/maps?q=Padang+Jaya+Bengkulu+Utara&t=&z=13&ie=UTF8&iwloc=&output=embed",
-        "social_media": {
-            "facebook": "https://facebook.com/desakhepongjaya",
-            "instagram": "https://instagram.com/desakhepongjaya",
-            "youtube": "https://youtube.com/@desakhepongjaya"
-        }
+        "office_address": "Khepong Jaya, Kec. Padang Cermin, Kab. Pesawaran, Lampung 35451",
+        "whatsapp": "",
+        "email": "",
+        "maps_embed": "https://maps.google.com/maps?q=Khepong+Jaya%2C+Kec.+Padang+Cermin%2C+Kab.+Pesawaran%2C+Lampung+35451&t=&z=14&ie=UTF8&iwloc=&output=embed",
+        "social_media": {}
     }'::jsonb
 )
 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
@@ -360,14 +356,15 @@ VALUES
             {
                 "title": "Khepong Jaya Menuju Desa Digital",
                 "subtitle": "Akses informasi pemerintahan, anggaran desa, dan layanan publik secara mudah dari mana saja.",
-                "bg_image": "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600&auto=format&fit=crop&q=80",
+                "bg_image": "/images/hero-gotong-royong.jpg",
+                "bg_position": "50% 68%",
                 "cta_text": "Layanan Pengaduan",
                 "cta_link": "/pengaduan"
             },
             {
                 "title": "Transparansi Dana Desa & APBDes",
                 "subtitle": "Keterbukaan informasi realisasi anggaran desa untuk kemakmuran seluruh warga.",
-                "bg_image": "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=1600&auto=format&fit=crop&q=80",
+                "bg_image": "/images/hero-kantor-desa.jpg",
                 "cta_text": "Lihat Anggaran",
                 "cta_link": "/apbdes"
             }
@@ -381,9 +378,9 @@ VALUES
     'Sambutan Kepala Desa',
     'Pemerintah Desa Khepong Jaya',
     '{
-        "kades_name": "H. Bambang Irawan, S.Pd.",
+        "kades_name": "Dedek Aris Syahputra",
         "kades_position": "Kepala Desa Khepong Jaya",
-        "kades_photo": "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&auto=format&fit=crop&q=80",
+        "kades_photo": "",
         "greeting_text": "Assalamu’alaikum Warahmatullahi Wabarakatuh. Selamat datang di portal web resmi Desa Khepong Jaya. Website ini kami bangun sebagai jembatan komunikasi dan keterbukaan informasi publik antara pemerintah desa dengan seluruh elemen masyarakat desa, perantau, maupun khalayak umum. Mari kita bersama-sama mewujudkan Desa Khepong Jaya yang mandiri, berkeadilan, dan sejahtera."
     }'::jsonb,
     2,
@@ -392,13 +389,13 @@ VALUES
 (
     'statistics',
     'Infografis & Statistik Desa',
-    'Data Terkini Penduduk & Wilayah Khepong Jaya',
+    'Data Semester II 2024 (BPS Kecamatan Padang Cermin Dalam Angka 2025)',
     '{
         "stats": [
-            { "label": "Jumlah Penduduk", "value": "2.845", "unit": "Jiwa", "icon": "Users" },
-            { "label": "Kepala Keluarga", "value": "782", "unit": "KK", "icon": "Home" },
-            { "label": "Luas Wilayah", "value": "1.420", "unit": "Hektar", "icon": "MapPin" },
-            { "label": "Kelompok UMKM", "value": "45", "unit": "Usaha Aktif", "icon": "ShoppingBag" }
+            { "label": "Jumlah Penduduk", "value": "1.225", "unit": "Jiwa", "icon": "Users" },
+            { "label": "Kepala Keluarga", "value": "411", "unit": "KK", "icon": "Home" },
+            { "label": "Luas Wilayah", "value": "843", "unit": "Hektar", "icon": "MapPin" },
+            { "label": "Jumlah Dusun", "value": "5", "unit": "Dusun", "icon": "Award" }
         ]
     }'::jsonb,
     3,
@@ -411,12 +408,12 @@ VALUES
 (
     'Visi & Misi Desa',
     'visi-misi',
-    'Visi dan Misi Pembangunan Desa Khepong Jaya 2021-2027',
+    'Visi dan Misi Pembangunan Desa Khepong Jaya',
     'published',
     '[
         {
             "type": "rich_text",
-            "content": "<h2>VISI DESA KHEPONG JAYA</h2><p><strong>\"Terwujudnya Desa Khepong Jaya yang Maju, Transparan, Beriman, Mandiri, dan Sejahtera Berbasis Pertanian dan Kewirausahaan Desa.\"</strong></p><h2>MISI DESA KHEPONG JAYA</h2><ol><li>Meningkatkan tata kelola pemerintahan desa yang bersih, transparan, dan berorientasi pada pelayanan masyarakat secara digital.</li><li>Mendorong produktivitas sektor pertanian, perkebunan, dan peternakan dengan teknologi tepat guna.</li><li>Memperkuat ekonomi warga melalui pemberdayaan Badan Usaha Milik Desa (BUMDes) dan UMKM lokal.</li><li>Membangun dan memelihara infrastruktur dasar desa yang merata dan berkelanjutan.</li><li>Meningkatkan kualitas sumber daya manusia desa melalui pembinaan keagamaan, olahraga, dan kepemudaan.</li></ol>"
+            "content": "<h2>VISI DESA KHEPONG JAYA</h2><p><strong>\"Menuju desa Khepong Jaya sejahtera, maju, dan bermartabat.\"</strong></p><h2>MISI DESA KHEPONG JAYA</h2><ol><li>Perbaikan dan peningkatan jalan desa, jalan lingkungan, jembatan, drainase, dan talud.</li><li>Meningkatkan layanan ketersediaan air irigasi dan pemerataan volume air sesuai kebutuhan masyarakat.</li></ol>"
         },
         {
             "type": "split_content",
@@ -435,12 +432,7 @@ VALUES
     '[
         {
             "type": "rich_text",
-            "content": "<h2>Sejarah Singkat Desa Khepong Jaya</h2><p>Desa Khepong Jaya berawal dari permukiman agraris rintisan pada dekade 1970-an yang dipelopori oleh para perintis pembuka lahan perkebunan. Nama <em>Khepong</em> diambil dari pohon pelindung lokal yang melambangkan kerukunan dan tempat bernaung, sedangkan <em>Jaya</em> mencerminkan doa bersama agar seluruh warga selalu meraih kejayaan dan kemakmuran.</p><p>Seiring berjalannya waktu dan dimekarkannya wilayah, Desa Khepong Jaya resmi berdiri secara administratif sebagai desa mandiri dengan komoditas unggulan kopi, kelapa sawit, dan aneka hasil bumi unggulan.</p>"
-        },
-        {
-            "type": "image_banner",
-            "image_url": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&auto=format&fit=crop&q=80",
-            "caption": "Pemandangan bentang alam perbukitan Desa Khepong Jaya"
+            "content": "<h2>Sejarah Singkat Desa Khepong Jaya</h2><p>Desa Khepong Jaya dibentuk melalui Peraturan Daerah Kabupaten Pesawaran Nomor 6 Tahun 2012 tentang Pembentukan 11 (Sebelas) Desa di Kabupaten Pesawaran sebagai pemekaran dari Desa Hanau Berak. Pada saat pembentukan, wilayah Desa Khepong Jaya meliputi Dusun Gubuk Genteng dan Dusun Kwini Balak.</p><p>Seiring perkembangan wilayah, saat ini Desa Khepong Jaya terdiri atas lima dusun, yaitu Dusun Khepong Induk, Dusun Gubuk Genteng, Dusun Kebun Kelapa, Dusun Kweni Balak, dan Dusun Pedamaran.</p>"
         }
     ]'::jsonb
 );
@@ -448,11 +440,7 @@ VALUES
 -- D. PERANGKAT DESA
 INSERT INTO public.village_officials (name, nip, position, period, photo_url, order_index, is_active)
 VALUES
-('H. Bambang Irawan, S.Pd.', '19740512 200212 1 002', 'Kepala Desa', '2021 - 2027', 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&auto=format&fit=crop&q=80', 1, true),
-('Ahmad Fauzi, S.Kom.', '19880315 201101 1 004', 'Sekretaris Desa', '2021 - 2027', 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&auto=format&fit=crop&q=80', 2, true),
-('Siti Rahmawati, S.E.', '19920720 201503 2 001', 'Kaur Keuangan', '2021 - 2027', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&auto=format&fit=crop&q=80', 3, true),
-('Rudi Hermawan', '19851110 201001 1 003', 'Kaur Perencanaan', '2021 - 2027', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80', 4, true),
-('Dewi Lestari', '19950402 201902 2 003', 'Kasi Pelayanan & Kesejahteraan', '2021 - 2027', 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&auto=format&fit=crop&q=80', 5, true);
+('Dedek Aris Syahputra', NULL, 'Kepala Desa', 'PAW 2026', NULL, 1, true);
 
 -- E. KATEGORI & BERITA
 INSERT INTO public.categories (name, slug)
@@ -465,114 +453,101 @@ VALUES
 INSERT INTO public.posts (title, slug, category_id, thumbnail_url, content, status, published_at, views_count)
 VALUES
 (
-    'Pemerintah Desa Khepong Jaya Resmikan Saluran Irigasi Tersier Dusun II',
-    'resmikan-saluran-irigasi-tersier-dusun-ii',
-    (SELECT id FROM public.categories WHERE slug = 'pembangunan' LIMIT 1),
-    'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&auto=format&fit=crop&q=80',
-    '<p>Pemerintah Desa Khepong Jaya hari ini meresmikan pembangunan saluran irigasi tersier sepanjang 650 meter di Dusun II. Pembangunan ini dibiayai menggunakan alokasi Dana Desa (DD) Tahun Anggaran 2026 guna mendukung ketahanan pangan warga dan memperlancar pasokan air ke areal persawahan seluas 40 hektar.</p><p>Kepala Desa Khepong Jaya menyampaikan bahwa keberadaan irigasi ini diharapkan mampu meningkatkan frekuensi panen petani dari dua kali menjadi tiga kali dalam setahun.</p>',
+    'Dedek Aris Syahputra Dilantik sebagai Kepala Desa Khepong Jaya',
+    'pelantikan-kepala-desa-khepong-jaya-2026',
+    (SELECT id FROM public.categories WHERE slug = 'pemerintahan' LIMIT 1),
+    NULL,
+    '<p>Dedek Aris Syahputra dilantik sebagai Kepala Desa Khepong Jaya oleh Bupati Pesawaran Nanda Indira Bastian pada Jumat, 13 Februari 2026 di Lamban Agung, bersama sembilan kepala desa hasil pengganti antar waktu (PAW) lainnya.</p><p>Sebelumnya, Dedek Aris Syahputra memenangi Pemilihan Kepala Desa PAW pada 4 Februari 2026 dengan 89 suara. Ia menggantikan Pj. Kepala Desa Sopri Edwin, S.E.</p>',
     'published',
-    NOW(),
-    124
+    '2026-02-14T09:00:00Z',
+    0
 ),
 (
-    'Pelatihan Digitalisasi Produk UMKM Olahan Kopi Khepong Jaya',
-    'pelatihan-digitalisasi-produk-umkm-kopi',
+    '25 Mahasiswa UTI Bantu Desa Khepong Jaya Olah Sampah Jadi Produk Bernilai',
+    'mahasiswa-uti-olah-sampah-khepong-jaya',
     (SELECT id FROM public.categories WHERE slug = 'kegiatan-warga' LIMIT 1),
-    'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=800&auto=format&fit=crop&q=80',
-    '<p>Sebanyak 35 pelaku UMKM dan pemuda desa mengikuti lokakarya digitalisasi pemasaran produk olahan kopi robusta lokal. Pelatihan mencakup fotografi produk dengan ponsel cerdas, strategi penjualan di media sosial, serta pemanfaatan katalog website desa untuk pemesanan via WhatsApp.</p>',
+    '/images/berita-mahasiswa-uti.jpg',
+    '<p>Sebanyak 25 mahasiswa Universitas Teknokrat Indonesia melaksanakan Program Aksara Mahasiswa Berdampak 2026 di Desa Khepong Jaya. Mereka menerapkan teknologi Digital Smart Composter untuk mengolah sampah organik menjadi kompos serta mesin pencacah plastik dan pembuatan paving block.</p><p>Program ini menargetkan produksi 150 kg kompos dan 80 kg paving block per bulan melalui BUMDes desa bersama Karang Taruna. Kegiatan tersebut mendapat pendampingan langsung dari Kepala Desa Khepong Jaya.</p>',
     'published',
-    NOW() - INTERVAL '2 days',
-    89
+    '2026-11-20T09:00:00Z',
+    0
 ),
 (
-    'Pengumuman Jadwal Penyaluran Bantuan Langsung Tunai (BLT-DD) Triwulan I',
-    'pengumuman-penyaluran-blt-dd-triwulan-i',
+    'BLT-DD Tahap 1 Tahun 2025 Disalurkan kepada 10 KPM',
+    'blt-dd-tahap-1-2025-10-kpm',
     (SELECT id FROM public.categories WHERE slug = 'pengumuman' LIMIT 1),
-    'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=800&auto=format&fit=crop&q=80',
-    '<p>Diberitahukan kepada seluruh Keluarga Penerima Manfaat (KPM) Desa Khepong Jaya, bahwa penyaluran Bantuan Langsung Tunai Dana Desa (BLT-DD) Periode Triwulan I Tahun Anggaran 2026 akan dilaksanakan pada hari Senin depan di Aula Balai Desa pukul 08.30 WIB dengan membawa fotokopi KTP dan KK.</p>',
+    NULL,
+    '<p>Pemerintah Desa Khepong Jaya merealisasikan penyaluran Bantuan Langsung Tunai Dana Desa (BLT-DD) Tahap 1 Tahun 2025 kepada 10 Keluarga Penerima Manfaat (KPM) pada 28 Februari 2025.</p><p>Setiap KPM menerima bantuan sebesar Rp300.000 per bulan selama tiga bulan, dengan total Rp900.000 per KPM. Penyaluran tersebut direalisasikan oleh Pj. Kepala Desa Khepong Jaya, Nana Herlena, S.H., M.M.</p>',
     'published',
-    NOW() - INTERVAL '5 days',
-    342
+    '2025-02-28T09:00:00Z',
+    0
 );
 
 -- F. ANGGARAN APBDES 2026
+-- Data dummy sementara untuk kebutuhan tampilan sebelum dokumen APBDes resmi tersedia.
 INSERT INTO public.apbdes_records (fiscal_year, category, subcategory, activity_name, budgeted_amount, realized_amount, notes)
 VALUES
-(2026, 'pendapatan', 'Dana Transfer', 'Dana Desa (DD) APBN', 850000000, 425000000, 'Tahap I telah dicairkan'),
-(2026, 'pendapatan', 'Dana Transfer', 'Alokasi Dana Desa (ADD) APBD Kab', 320000000, 160000000, 'Sesuai pagu tahun berjalan'),
-(2026, 'pendapatan', 'Pendapatan Asli Desa', 'Bagi Hasil Usaha BUMDes', 45000000, 30000000, 'Dividen unit perdagangan & sewa'),
-(2026, 'belanja', 'Bidang Pembangunan', 'Pembangunan Irigasi Tersier Dusun II', 185000000, 185000000, 'Selesai 100%'),
-(2026, 'belanja', 'Bidang Pembangunan', 'Pengerasan Jalan Usaha Tani RT 04', 120000000, 80000000, 'Progres 70%'),
-(2026, 'belanja', 'Bidang Penyelenggaraan', 'Penghasilan Tetap & Tunjangan Aparatur', 280000000, 140000000, 'Semester I berjalan'),
-(2026, 'belanja', 'Bidang Pemberdayaan', 'Pelatihan UMKM & Kelompok Tani', 45000000, 25000000, 'Telah terlaksana sesi I'),
-(2026, 'pembiayaan', 'Penerimaan Pembiayaan', 'SiLPA Tahun Anggaran Sebelumnya', 65000000, 65000000, 'Tercatat dalam kas desa');
+(2026, 'pendapatan', 'Dana Transfer', 'Dana Desa (DD) APBN', 252561000, 252561000, 'Sumber: APBN Tahun Anggaran 2026'),
+(2026, 'pendapatan', 'Dana Transfer', 'Alokasi Dana Desa (ADD) APBD Kabupaten', 450000000, 337500000, 'Realisasi s.d. Semester II'),
+(2026, 'pendapatan', 'Dana Transfer', 'Bagi Hasil Pajak dan Retribusi Daerah', 35000000, 26250000, 'Realisasi 75%'),
+(2026, 'pendapatan', 'Pendapatan Asli Desa', 'Pendapatan Asli Desa (PADes)', 25000000, 18750000, 'Realisasi 75%'),
+(2026, 'pendapatan', 'Bantuan Keuangan', 'Bantuan Keuangan Provinsi', 50000000, 50000000, 'Realisasi 100%'),
+(2026, 'belanja', 'Bidang Penyelenggaraan Pemerintahan Desa', 'Penghasilan Tetap dan Tunjangan Perangkat Desa', 312000000, 234000000, 'Realisasi 75%'),
+(2026, 'belanja', 'Bidang Pelaksanaan Pembangunan Desa', 'Peningkatan Jalan Lingkungan dan Drainase', 215000000, 180000000, 'Progres fisik 80%'),
+(2026, 'belanja', 'Bidang Pembinaan Kemasyarakatan', 'Kegiatan Keagamaan, Olahraga, dan Kepemudaan', 45000000, 36000000, 'Realisasi 75%'),
+(2026, 'belanja', 'Bidang Pemberdayaan Masyarakat', 'Pelatihan UMKM dan Pengelolaan Sampah', 65000000, 52000000, 'Realisasi 80%'),
+(2026, 'belanja', 'Bidang Penanggulangan Bencana, Darurat, dan Mendesak', 'Bantuan Langsung Tunai Dana Desa (BLT-DD)', 36000000, 36000000, '10 KPM × Rp300.000 × 12 bulan'),
+(2026, 'belanja', 'Bidang Penyelenggaraan Pemerintahan Desa', 'Operasional Kantor dan Kegiatan Desa', 42000000, 31500000, 'Realisasi 75%'),
+(2026, 'belanja', 'Bidang Pelaksanaan Pembangunan Desa', 'Pengadaan Sarana dan Prasarana Posyandu', 30000000, 22500000, 'Realisasi 75%'),
+(2026, 'pembiayaan', 'Penerimaan Pembiayaan', 'SiLPA Tahun Anggaran Sebelumnya', 40000000, 40000000, 'Tercatat dalam kas desa'),
+(2026, 'pembiayaan', 'Pengeluaran Pembiayaan', 'Penyertaan Modal BUMDes', 25000000, 15000000, 'Realisasi 60%');
 
 -- G. PRODUK UMKM DESA
 INSERT INTO public.umkm_products (name, category, description, price, owner_name, whatsapp_number, images, is_active)
 VALUES
 (
-    'Kopi Robusta Asli Khepong (Petik Merah)',
+    'Lyla Jati Meubel',
+    'Mebel & Furnitur',
+    'Toko mebel dan furnitur kayu jati yang dikelola Arif Hardianto, menyediakan berbagai perabot rumah tangga berbahan kayu jati. Alamat: Jl. Way Ratai, Dusun Gubuk Genteng, RT 001/002 No. 55, Desa Khepong Jaya.',
+    0,
+    'Arif Hardianto',
+    '6285381487658',
+    '["/images/umkm/lyla-jati-meubel.jpg"]'::jsonb,
+    true
+),
+(
+    'Kedai Uncu',
     'Makanan & Minuman',
-    'Bubuk kopi murni 100% dari perkebunan lereng Khepong Jaya. Diproses secara natural dengan roasting medium-dark untuk aroma cokelat dan rasa tebal khas.',
-    35000,
-    'Ibu Maryam',
-    '6281234567890',
-    '["https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&auto=format&fit=crop&q=80"]'::jsonb,
+    'Kedai jajanan rumahan yang menyajikan seblak, mie jebew, basreng, tempura chili oil, burger mini, corndog, dan pisang kembung. Bebas bahan pengawet. Alamat: Jl. Padang Cermin, Desa Khepong Jaya No. 47.',
+    0,
+    'Uncu Ratna',
+    '6285893592161',
+    '["/images/umkm/kedai-uncu-seblak.jpg"]'::jsonb,
     true
 ),
 (
-    'Keripik Singkong Renyah Bumbu Balado',
-    'Camilan Olahan',
-    'Keripik renyah dari singkong pilihan hasil tani warga dengan bumbu racikan rempah pedas manis alami tanpa pengawet buatan.',
-    15000,
-    'Pak Dedi Kurnia',
-    '6282198765432',
-    '["https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=600&auto=format&fit=crop&q=80"]'::jsonb,
+    'Kios Pakan Burung Pak Rizki',
+    'Hewan Peliharaan',
+    'Menyediakan aneka pakan burung berbagai merek, milet & biji-bijian mix, kroto segar, sangkar burung berbagai ukuran, vitamin & obat-obatan, serta perlengkapan dan aksesoris burung.',
+    0,
+    'Pak Rizki',
+    '',
+    '["/images/umkm/kios-pakan-burung-pak-rizki.jpg"]'::jsonb,
     true
 ),
 (
-    'Anyaman Bambu & Keranjang Tradisional',
-    'Kerajinan Tangan',
-    'Kerajinan tangan anyaman bambu tahan lama untuk hiasan ruang tamu, tempat belanja ramah lingkungan, dan wadah serbaguna.',
-    45000,
-    'Ibu Ratna',
-    '6285211223344',
-    '["https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=600&auto=format&fit=crop&q=80"]'::jsonb,
+    'Cilok Tamong',
+    'Makanan & Minuman',
+    'Usaha cilok rumahan warga Dusun Khepong Induk yang dirintis sejak 2022 oleh Riski Andriantoni. Alamat usaha: Jl. Padang Cermin, Dusun Khepong Induk, Khepong Jaya.',
+    0,
+    'Riski Andriantoni',
+    '6283867719661',
+    '["/images/umkm/cilok-tamong-logo.jpg"]'::jsonb,
     true
 );
 
 -- H. GALERI KEGIATAN
-INSERT INTO public.gallery_albums (id, title, description, cover_url)
-VALUES
-('b7d94f72-d5cb-43ee-8ec7-a0e4420e6c51', 'Musyawarah Rencana Pembangunan Desa (Musrenbangdes)', 'Dokumentasi musyawarah tahunan penetapan rencana kerja pemerintah desa.', 'https://images.unsplash.com/photo-1577495508048-b635879837f1?w=800&auto=format&fit=crop&q=80'),
-('e3fa1e91-c49b-466d-a78b-3e58dc18063a', 'Gotong Royong Kebersihan Lingkungan Desa', 'Kegiatan kerja bakti rutin warga membersihkan saluran air dan jalan protokol.', 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=800&auto=format&fit=crop&q=80');
-
-INSERT INTO public.gallery_items (album_id, media_type, media_url, caption, order_index)
-VALUES
-('b7d94f72-d5cb-43ee-8ec7-a0e4420e6c51', 'image', 'https://images.unsplash.com/photo-1577495508048-b635879837f1?w=800&auto=format&fit=crop&q=80', 'Suasana pembukaan Musrenbangdes di Balai Desa', 1),
-('b7d94f72-d5cb-43ee-8ec7-a0e4420e6c51', 'image', 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&auto=format&fit=crop&q=80', 'Pemaparan rancangan kegiatan anggaran oleh Sekdes', 2),
-('e3fa1e91-c49b-466d-a78b-3e58dc18063a', 'image', 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=800&auto=format&fit=crop&q=80', 'Warga bersama aparatur desa membersihkan area lapangan', 1);
+-- Album galeri belum di-seed karena dokumentasi foto resmi belum tersedia.
 
 -- I. CONTOH PENGADUAN WARGA
-INSERT INTO public.public_complaints (citizen_name, citizen_nik, citizen_phone, title, description, status, official_response, is_public)
-VALUES
-(
-    'Supratman',
-    '1703051208850001',
-    '081399887766',
-    'Lampu Penerangan Jalan di RT 03 Padam',
-    'Mohon perbaikan lampu jalan umum di pertigaan RT 03 Dusun I sudah seminggu padam sehingga malam hari sangat gelap dan membahayakan pengendara motor.',
-    'selesai',
-    'Terima kasih atas laporannya Bapak Supratman. Tim operasional desa bersama PLN telah melakukan penggantian bohlam dan kabel panel pada hari Rabu, 18 November 2026. Lampu saat ini sudah berfungsi normal kembali.',
-    true
-),
-(
-    'Indra Wijaya',
-    '1703052104920002',
-    '082233445566',
-    'Permohonan Pembersihan Sampah Saluran Air Dusun II',
-    'Terdapat penumpukan ranting pohon dan sampah plastik di gorong-gorong jembatan kecil Dusun II yang menyebabkan air meluap saat hujan deras.',
-    'diproses',
-    'Laporan telah diterima. Petugas kebersihan dan karang taruna telah dijadwalkan turun melakukan pengangkatan sampah pada agenda Jumat Bersih pekan ini.',
-    true
-);
+-- Data contoh pengaduan tidak di-seed agar tidak menampilkan laporan fiktif.

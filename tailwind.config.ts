@@ -28,6 +28,11 @@ const config: Config = {
         sans: ["var(--font-sans)", "sans-serif"],
         heading: ["var(--font-heading)", "sans-serif"],
       },
+      boxShadow: {
+        soft: "0 12px 40px -18px rgba(15, 23, 42, 0.18)",
+        card: "0 24px 60px -28px rgba(15, 23, 42, 0.28)",
+        glow: "0 18px 45px -16px rgba(21, 128, 61, 0.45)",
+      },
     },
   },
   plugins: [],

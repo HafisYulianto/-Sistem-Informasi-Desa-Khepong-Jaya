@@ -21,6 +21,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { clearDemoAdminSession } from '@/lib/auth/demo-session';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -47,6 +48,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     } catch {
       // Ignored
     }
+    clearDemoAdminSession();
     router.push('/login');
     router.refresh();
   };

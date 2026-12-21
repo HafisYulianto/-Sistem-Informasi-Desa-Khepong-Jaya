@@ -1,11 +1,22 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
+const PLACEHOLDER_RESPONSE = () =>
+  new Response(
+    JSON.stringify({ message: 'Supabase belum dikonfigurasi; memakai data lokal.' }),
+    {
+      status: 503,
+      headers: { 'Content-Type': 'application/json' },
+    }
+  );
+
 export async function createClient() {
   const cookieStore = await cookies();
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  const isPlaceholder =
+    !url || !anonKey || url.includes('placeholder') || anonKey.includes('placeholder');
 
   return createServerClient(url, anonKey, {
     cookies: {
@@ -23,5 +34,8 @@ export async function createClient() {
         }
       },
     },
+    // Hindari retry otomatis (1s + 2s + 4s) saat Supabase tidak dapat dijangkau.
+    db: { retry: false },
+    ...(isPlaceholder ? { global: { fetch: PLACEHOLDER_RESPONSE } } : {}),
   });
 }

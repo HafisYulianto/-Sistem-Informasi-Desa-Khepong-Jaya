@@ -3,6 +3,7 @@ import './globals.css';
 import { getSiteIdentity, getSiteTheme, getSiteNavigation, getSiteFooter } from '@/lib/data/api';
 import Navbar from '@/components/public/Navbar';
 import Footer from '@/components/public/Footer';
+import SplashScreen from '@/components/public/SplashScreen';
 
 export async function generateMetadata(): Promise<Metadata> {
   const identity = await getSiteIdentity();
@@ -50,7 +51,8 @@ export default async function RootLayout({
       <head>
         <style dangerouslySetInnerHTML={{ __html: dynamicStyles }} />
       </head>
-      <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased selection:bg-primary-light selection:text-primary">
+      <body className="flex min-h-screen flex-col bg-background text-foreground antialiased">
+        <SplashScreen identity={identity} />
         <Navbar identity={identity} navigation={navigation} />
         <main className="flex-1">{children}</main>
         <Footer identity={identity} footer={footer} />

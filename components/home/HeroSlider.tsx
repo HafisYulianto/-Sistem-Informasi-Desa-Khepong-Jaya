@@ -3,12 +3,13 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowRight, Sparkles } from 'lucide-react';
 
 interface Slide {
   title: string;
   subtitle: string;
   bg_image: string;
+  bg_position?: string;
   cta_text?: string;
   cta_link?: string;
 }
@@ -24,7 +25,7 @@ export default function HeroSlider({ slides }: HeroSliderProps) {
     if (!slides || slides.length <= 1) return;
     const interval = setInterval(() => {
       setCurrent((prev) => (prev + 1) % slides.length);
-    }, 6000);
+    }, 6500);
     return () => clearInterval(interval);
   }, [slides]);
 
@@ -39,52 +40,63 @@ export default function HeroSlider({ slides }: HeroSliderProps) {
   };
 
   return (
-    <div className="relative w-full h-[520px] sm:h-[620px] overflow-hidden bg-slate-950">
+    <section className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-slate-950">
       {slides.map((slide, index) => {
         const isActive = index === current;
         return (
           <div
             key={index}
             className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+              isActive ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0'
             }`}
           >
-            {/* Background image with overlay */}
-            <div className="relative w-full h-full">
+            {/* Background */}
+            <div className="relative h-full w-full">
               <Image
                 src={slide.bg_image}
                 alt={slide.title}
                 fill
                 priority={index === 0}
-                className="object-cover scale-105 transition-transform duration-10000"
+                className={`object-cover ${isActive ? 'animate-slowZoom' : 'scale-105'}`}
+                style={slide.bg_position ? { objectPosition: slide.bg_position } : undefined}
                 sizes="100vw"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/60 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/30" />
+              <div className="absolute inset-0 bg-slate-950/15" />
+              <div className="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-950/40 to-slate-950/10" />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-slate-950/20" />
+              <div className="absolute inset-0 bg-soft-grid opacity-20" />
             </div>
 
-            {/* Slide Text Content */}
-            <div className="absolute inset-0 flex items-center z-20">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-                <div className="max-w-2xl text-white space-y-5 animate-fadeIn">
-                  <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-semibold text-emerald-300">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            {/* Content */}
+            <div className="absolute inset-0 z-20 flex flex-col justify-center">
+              <div className="mx-auto w-full max-w-7xl px-4 pb-24 pt-28 sm:px-6 sm:pb-28 sm:pt-36 lg:px-8">
+                <div
+                  key={`${current}-${index}`}
+                  className={`max-w-3xl space-y-6 text-white ${
+                    isActive ? 'animate-fadeIn' : ''
+                  }`}
+                >
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-200 backdrop-blur-md">
+                    <Sparkles className="h-3.5 w-3.5 text-amber-300" />
                     <span>Portal Resmi Desa Khepong Jaya</span>
                   </div>
-                  <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-white drop-shadow-md">
+
+                  <h1 className="font-heading text-4xl font-black leading-[1.06] tracking-tight text-white drop-shadow-lg sm:text-5xl lg:text-6xl xl:text-7xl">
                     {slide.title}
                   </h1>
-                  <p className="text-base sm:text-lg text-slate-200 leading-relaxed font-normal">
+
+                  <p className="max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">
                     {slide.subtitle}
                   </p>
+
                   {slide.cta_text && slide.cta_link && (
-                    <div className="pt-2">
+                    <div className="flex flex-wrap items-center gap-4 pt-2">
                       <Link
                         href={slide.cta_link}
-                        className="inline-flex items-center space-x-2.5 px-6 py-3.5 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-sm shadow-lg hover:shadow-primary/30 transition-all hover:scale-105"
+                        className="group inline-flex items-center gap-2.5 rounded-2xl bg-primary px-6 py-3.5 text-sm font-bold text-white shadow-glow transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary-hover"
                       >
                         <span>{slide.cta_text}</span>
-                        <ArrowRight className="w-4 h-4" />
+                        <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                       </Link>
                     </div>
                   )}
@@ -95,39 +107,48 @@ export default function HeroSlider({ slides }: HeroSliderProps) {
         );
       })}
 
-      {/* Navigation arrows */}
+      {/* Controls */}
       {slides.length > 1 && (
         <>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32 bg-gradient-to-t from-slate-950/55 to-transparent" />
+
           <button
             onClick={prevSlide}
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-white/10 hover:bg-white/30 backdrop-blur-md text-white flex items-center justify-center transition-all border border-white/20"
+            className="absolute left-4 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-white/25 sm:left-6"
             aria-label="Previous Slide"
           >
-            <ChevronLeft className="w-6 h-6" />
+            <ChevronLeft className="h-5 w-5" />
           </button>
           <button
             onClick={nextSlide}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-white/10 hover:bg-white/30 backdrop-blur-md text-white flex items-center justify-center transition-all border border-white/20"
+            className="absolute right-4 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-white/25 sm:right-6"
             aria-label="Next Slide"
           >
-            <ChevronRight className="w-6 h-6" />
+            <ChevronRight className="h-5 w-5" />
           </button>
 
-          {/* Dots Indicator */}
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex space-x-2">
+          {/* Dots */}
+          <div className="absolute bottom-7 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-slate-950/30 px-3 py-2 backdrop-blur-md sm:left-auto sm:right-8 sm:translate-x-0">
             {slides.map((_, idx) => (
               <button
                 key={idx}
                 onClick={() => setCurrent(idx)}
-                className={`h-2.5 rounded-full transition-all ${
-                  idx === current ? 'w-8 bg-primary' : 'w-2.5 bg-white/40 hover:bg-white/70'
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  idx === current ? 'w-8 bg-accent' : 'w-2 bg-white/40 hover:bg-white/70'
                 }`}
                 aria-label={`Go to slide ${idx + 1}`}
               />
             ))}
           </div>
+
+          {/* Slide counter */}
+          <div className="absolute bottom-7 left-6 z-30 hidden items-center gap-2 text-[11px] font-bold tracking-[0.2em] text-white/70 sm:flex lg:left-8">
+            <span className="text-white">{String(current + 1).padStart(2, '0')}</span>
+            <span className="h-px w-6 bg-white/30" />
+            <span>{String(slides.length).padStart(2, '0')}</span>
+          </div>
         </>
       )}
-    </div>
+    </section>
   );
 }

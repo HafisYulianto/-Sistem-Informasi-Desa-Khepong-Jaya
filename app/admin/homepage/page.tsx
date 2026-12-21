@@ -7,7 +7,7 @@ import { saveHomepageSection } from '@/lib/actions/mutations';
 export default function AdminHomepageSectionPage() {
   const [heroTitle, setHeroTitle] = useState('Selamat Datang di Portal Desa Khepong Jaya');
   const [heroSubtitle, setHeroSubtitle] = useState('Mewujudkan Desa yang Maju, Transparan, Berdaya Saing, dan Berkelanjutan');
-  const [kadesName, setKadesName] = useState('H. Bambang Irawan, S.Pd.');
+  const [kadesName, setKadesName] = useState('Dedek Aris Syahputra');
   const [kadesGreeting, setKadesGreeting] = useState(
     'Assalamu’alaikum Warahmatullahi Wabarakatuh. Selamat datang di portal web resmi Desa Khepong Jaya. Website ini kami bangun sebagai wujud keterbukaan informasi publik dan sarana memajukan potensi desa kita tercinta secara gotong royong.'
   );
@@ -46,7 +46,7 @@ export default function AdminHomepageSectionPage() {
       content: {
         kades_name: kadesName,
         kades_position: 'Kepala Desa Khepong Jaya',
-        kades_photo: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&auto=format&fit=crop&q=80',
+        kades_photo: '',
         greeting_text: kadesGreeting,
       },
       order_index: 2,
