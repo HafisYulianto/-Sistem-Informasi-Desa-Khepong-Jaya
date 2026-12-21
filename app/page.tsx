@@ -3,6 +3,7 @@ import HeroSlider from '@/components/home/HeroSlider';
 import GreetingKades from '@/components/home/GreetingKades';
 import StatisticsSection from '@/components/home/StatisticsSection';
 import HomeFeedSection from '@/components/home/HomeFeedSection';
+import PetaWilayah from '@/components/public/PetaWilayah';
 
 export default async function HomePage() {
   const [sections, posts, umkm] = await Promise.all([
@@ -79,6 +80,9 @@ export default async function HomePage() {
 
       {/* Latest news feed & UMKM Showcase */}
       <HomeFeedSection posts={posts} umkm={umkm} />
+
+      {/* Interactive Village Boundary Map */}
+      <PetaWilayah />
     </div>
   );
 }
