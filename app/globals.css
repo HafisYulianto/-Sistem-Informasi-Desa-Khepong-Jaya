@@ -131,36 +131,38 @@ body {
   animation: splashProgress 1.6s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
-/* Leaflet map control styling */
-.leaflet-container {
+/* MapLibre GL map styling */
+.maplibregl-map {
   font-family: var(--font-sans);
 }
 
-.leaflet-control-zoom {
-  border: none !important;
-  box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.28) !important;
+.maplibregl-ctrl-group {
+  border: 1px solid rgba(226, 232, 240, 0.85) !important;
   border-radius: 0.75rem !important;
   overflow: hidden;
+  background: rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.28) !important;
 }
 
-.leaflet-control-zoom a {
+.maplibregl-ctrl-group:not(:empty) {
+  box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.28) !important;
+}
+
+.maplibregl-ctrl-group button {
   width: 34px !important;
   height: 34px !important;
-  line-height: 34px !important;
-  font-size: 16px !important;
-  font-weight: 700 !important;
-  color: #0f172a !important;
-  background-color: rgba(255, 255, 255, 0.96) !important;
-  border-color: rgba(226, 232, 240, 0.85) !important;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  background-color: transparent;
 }
 
-.leaflet-control-zoom a:hover {
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid rgba(226, 232, 240, 0.85) !important;
+}
+
+.maplibregl-ctrl-group button:hover {
   background-color: #ffffff !important;
-  color: var(--primary) !important;
 }
 
-.leaflet-control-scale-line {
+.maplibregl-ctrl-scale {
   background: rgba(255, 255, 255, 0.88) !important;
   border: 1px solid rgba(15, 23, 42, 0.2) !important;
   border-top: none !important;
@@ -173,19 +175,78 @@ body {
   backdrop-filter: blur(4px);
 }
 
-.leaflet-tooltip.khepong-label {
-  background: rgba(15, 23, 42, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 9999px;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 11px;
-  padding: 3px 10px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.3);
+.maplibregl-ctrl-attrib {
+  font-family: var(--font-sans);
+  font-size: 10px !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  backdrop-filter: blur(4px);
 }
 
-.leaflet-tooltip.khepong-label::before {
-  border-top-color: rgba(15, 23, 42, 0.78);
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  border-radius: 10px 0 0 0;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: #334155;
+}
+
+.khepong-poi-icon {
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer;
+  outline: none;
+}
+
+.khepong-poi-pin {
+  transform-origin: 50% 100%;
+  transition: transform 0.2s ease, filter 0.2s ease;
+  filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.38));
+}
+
+.khepong-poi-icon:hover .khepong-poi-pin,
+.khepong-poi-icon:focus-visible .khepong-poi-pin {
+  transform: scale(1.12);
+}
+
+.khepong-poi-icon:focus-visible .khepong-poi-pin {
+  filter: drop-shadow(0 0 0 3px rgba(16, 185, 129, 0.45))
+    drop-shadow(0 6px 8px rgba(15, 23, 42, 0.38));
+}
+
+.khepong-center-label {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 4px 12px;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.32);
+  pointer-events: none;
+}
+
+.maplibregl-popup-content {
+  font-family: var(--font-sans);
+  border-radius: 14px;
+  padding: 10px 14px;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.35);
+}
+
+.khepong-poi-popup .maplibregl-popup-content {
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+
+.maplibregl-popup-content .maplibregl-popup-close-button {
+  border-radius: 0 12px 0 8px;
+  color: #64748b;
+  font-size: 16px;
+  padding: 2px 6px;
 }
 
 /* Custom rich text rendering styles */

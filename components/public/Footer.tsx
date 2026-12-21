@@ -211,9 +211,9 @@ export default function Footer({ identity, footer }: FooterProps) {
         <div className="mt-12 flex flex-col items-center justify-between gap-5 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-5 sm:flex-row sm:px-6">
           <p className="max-w-xl text-center text-xs leading-relaxed text-slate-400 sm:text-left">
             Website ini dipersembahkan oleh{' '}
-            <span className="font-semibold text-slate-200">Pemerintah Desa Khepong Jaya</span>{' '}
+            <span className="font-semibold text-slate-200">Mahasiswa Universitas Teknokrat</span>{' '}
             melalui dukungan{' '}
-            <span className="font-semibold text-emerald-300">Program Aksara Kemdiktisaintek</span>.
+            <span className="font-semibold text-emerald-300">Program Kemdikbudristek RI</span>.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm">
