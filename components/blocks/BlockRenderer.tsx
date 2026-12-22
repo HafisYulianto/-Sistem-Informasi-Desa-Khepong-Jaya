@@ -9,7 +9,10 @@ interface BlockRendererProps {
 export default function BlockRenderer({ blocks }: BlockRendererProps) {
   if (!blocks || blocks.length === 0) {
     return (
-      <div className="rounded-[2rem] border border-slate-200/70 bg-white p-12 text-center shadow-soft">
+      <div
+        data-reveal="up"
+        className="rounded-[2rem] border border-slate-200/70 bg-white p-12 text-center shadow-soft"
+      >
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
           <FileQuestion className="h-7 w-7" />
         </div>
@@ -26,6 +29,7 @@ export default function BlockRenderer({ blocks }: BlockRendererProps) {
             return (
               <div
                 key={index}
+                data-reveal="up"
                 className="prose-desa rounded-[2rem] border border-slate-200/70 bg-white p-6 text-slate-700 shadow-soft sm:p-10"
                 dangerouslySetInnerHTML={{ __html: block.content || '' }}
               />
@@ -35,6 +39,7 @@ export default function BlockRenderer({ blocks }: BlockRendererProps) {
             return (
               <figure
                 key={index}
+                data-reveal="scale"
                 className="overflow-hidden rounded-[2rem] border border-slate-200/70 bg-white shadow-soft"
               >
                 {block.image_url && (
@@ -61,10 +66,14 @@ export default function BlockRenderer({ blocks }: BlockRendererProps) {
             return (
               <div
                 key={index}
+                data-reveal="up"
                 className="overflow-hidden rounded-[2rem] border border-slate-200/70 bg-white p-6 shadow-soft sm:p-10"
               >
                 <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
-                  <div className={isImageLeft ? 'order-2 lg:order-2' : 'order-2 lg:order-1'}>
+                  <div
+                    data-reveal={isImageLeft ? 'right' : 'left'}
+                    className={isImageLeft ? 'order-2 lg:order-2' : 'order-2 lg:order-1'}
+                  >
                     {block.title && (
                       <h3 className="mb-4 font-heading text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
                         {block.title}
@@ -76,6 +85,7 @@ export default function BlockRenderer({ blocks }: BlockRendererProps) {
                   </div>
                   {block.image_url && (
                     <div
+                      data-reveal={isImageLeft ? 'left' : 'right'}
                       className={`relative h-72 overflow-hidden rounded-2xl border border-slate-100 shadow-md sm:h-96 ${
                         isImageLeft ? 'order-1 lg:order-1' : 'order-1 lg:order-2'
                       }`}
@@ -98,6 +108,7 @@ export default function BlockRenderer({ blocks }: BlockRendererProps) {
             return (
               <div
                 key={index}
+                data-reveal="up"
                 className="flex flex-col items-start justify-between gap-4 rounded-[2rem] border border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50 p-6 shadow-sm sm:flex-row sm:items-center"
               >
                 <div className="flex items-center gap-4">
@@ -132,6 +143,7 @@ export default function BlockRenderer({ blocks }: BlockRendererProps) {
             return (
               <div
                 key={index}
+                data-reveal="up"
                 className="overflow-hidden rounded-[2rem] border border-slate-200/70 bg-white p-2 shadow-soft"
               >
                 <div className="relative aspect-video w-full overflow-hidden rounded-[1.6rem]">

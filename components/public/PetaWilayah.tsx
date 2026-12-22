@@ -98,13 +98,23 @@ export default function PetaWilayah() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <div className="mb-8 max-w-3xl">
-          <span className="inline-flex items-center rounded-md border border-slate-200/80 bg-slate-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-600">
+          <span
+            data-reveal="up"
+            className="inline-flex items-center rounded-md border border-slate-200/80 bg-slate-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-600"
+          >
             Geografi &amp; Administrasi
           </span>
-          <h2 className="mt-4 font-heading text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
+          <h2
+            data-heading-reveal
+            className="mt-4 font-heading text-3xl font-black tracking-tight text-slate-900 sm:text-4xl"
+          >
             Peta &amp; Batas Wilayah Desa Khepong Jaya
           </h2>
-          <p className="mt-2.5 text-sm leading-relaxed text-slate-500 sm:text-base">
+          <p
+            data-reveal="up"
+            data-reveal-delay="0.12"
+            className="mt-2.5 text-sm leading-relaxed text-slate-500 sm:text-base"
+          >
             Pemetaan batas wilayah desa berbasis citra satelit 3D interaktif dan informasi
             geografis Desa Khepong Jaya. Gunakan tombol 2D / 3D untuk mengubah sudut pandang, lalu
             klik titik lokasi penting pada peta untuk membuka lokasinya di Google Maps.
@@ -114,6 +124,8 @@ export default function PetaWilayah() {
         {/* Main Map Card */}
         <div
           ref={cardRef}
+          data-reveal="up"
+          data-reveal-delay="0.1"
           className={`overflow-hidden border border-slate-200/70 bg-white shadow-soft ${
             isFullscreen ? 'rounded-none' : 'rounded-[2rem]'
           }`}
@@ -197,7 +209,12 @@ export default function PetaWilayah() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            data-stagger
+            data-stagger-y="18"
+            data-stagger-step="0.06"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+          >
             {TITIK_LOKASI_PENTING.map((lokasi) => {
               const meta = KATEGORI_LOKASI[lokasi.kategori];
               const Icon = KATEGORI_ICON[lokasi.kategori];
@@ -241,7 +258,11 @@ export default function PetaWilayah() {
         </div>
 
         {/* 4 Summary Info Cards */}
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div
+          data-stagger
+          data-stagger-y="18"
+          className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        >
           <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-soft">
             <div className="flex items-center gap-2.5 text-xs font-bold text-slate-700">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-primary">

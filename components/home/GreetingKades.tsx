@@ -15,15 +15,24 @@ export default function GreetingKades({ content }: GreetingKadesProps) {
     <section className="relative overflow-hidden bg-white py-16 sm:py-24">
       {/* Soft decorative background */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-emerald-50/50 via-white to-white" />
-      <div className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
-      <div className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-accent/10 blur-3xl" />
+      <div
+        data-parallax="28"
+        className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-primary/10 blur-3xl"
+      />
+      <div
+        data-parallax="-22"
+        className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-accent/10 blur-3xl"
+      />
       <div className="pointer-events-none absolute inset-0 bg-dots opacity-40" />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="overflow-hidden rounded-[2rem] border border-slate-200/70 bg-white/90 shadow-card backdrop-blur-sm">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Foto Kades */}
-            <div className="relative flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900 px-8 py-12 text-center lg:col-span-4 lg:py-16">
+            <div
+              data-reveal="left"
+              className="relative flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900 px-8 py-12 text-center lg:col-span-4 lg:py-16"
+            >
               <div className="absolute inset-0 bg-soft-grid opacity-40" />
               <div className="pointer-events-none absolute -top-16 -left-16 h-48 w-48 rounded-full bg-primary/30 blur-3xl" />
               <div className="pointer-events-none absolute -bottom-16 -right-10 h-48 w-48 rounded-full bg-accent/20 blur-3xl" />
@@ -62,23 +71,37 @@ export default function GreetingKades({ content }: GreetingKadesProps) {
             <div className="relative flex flex-col justify-center gap-6 px-6 py-10 sm:px-12 sm:py-14 lg:col-span-8 lg:px-16">
               <Quote className="pointer-events-none absolute right-8 top-8 h-20 w-20 text-primary/5" />
 
-              <div className="inline-flex w-fit items-center gap-2 rounded-full bg-primary-light px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-primary">
+              <div
+                data-reveal="up"
+                className="inline-flex w-fit items-center gap-2 rounded-full bg-primary-light px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-primary"
+              >
                 <Quote className="h-3.5 w-3.5" />
                 <span>Pesan Kepala Desa</span>
               </div>
 
-              <h2 className="max-w-2xl font-heading text-2xl font-black leading-tight tracking-tight text-slate-900 sm:text-4xl">
+              <h2
+                data-heading-reveal
+                className="max-w-2xl font-heading text-2xl font-black leading-tight tracking-tight text-slate-900 sm:text-4xl"
+              >
                 Bersama Membangun Desa yang Lebih Maju dan Mandiri
               </h2>
 
-              <div className="max-w-2xl space-y-4 text-base leading-relaxed text-slate-600 sm:text-lg">
+              <div
+                data-reveal="up"
+                data-reveal-delay="0.12"
+                className="max-w-2xl space-y-4 text-base leading-relaxed text-slate-600 sm:text-lg"
+              >
                 <p>
                   {content.greeting_text ||
                     'Assalamu’alaikum Warahmatullahi Wabarakatuh. Selamat datang di portal web resmi Desa Khepong Jaya. Website ini kami bangun sebagai wujud keterbukaan informasi publik dan sarana memajukan potensi desa kita tercinta secara gotong royong.'}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-100 pt-5 text-xs font-medium text-slate-400">
+              <div
+                data-reveal="up"
+                data-reveal-delay="0.2"
+                className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-100 pt-5 text-xs font-medium text-slate-400"
+              >
                 <span className="font-semibold text-slate-500">
                   Pemerintahan Desa Khepong Jaya
                 </span>

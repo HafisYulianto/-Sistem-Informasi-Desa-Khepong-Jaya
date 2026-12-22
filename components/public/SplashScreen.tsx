@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { SiteIdentity } from '@/lib/types/database';
+import { SPLASH_EXIT_EVENT, SPLASH_HIDDEN_EVENT } from '@/lib/motion/events';
 
 interface SplashScreenProps {
   identity: SiteIdentity;
@@ -63,9 +64,12 @@ export default function SplashScreen({ identity }: SplashScreenProps) {
   useEffect(() => {
     if (!isExiting) return;
 
+    window.dispatchEvent(new Event(SPLASH_EXIT_EVENT));
+
     const exitTimer = window.setTimeout(() => {
       setIsVisible(false);
       document.body.style.overflow = '';
+      window.dispatchEvent(new Event(SPLASH_HIDDEN_EVENT));
     }, EXIT_DURATION_MS);
 
     return () => window.clearTimeout(exitTimer);
@@ -81,6 +85,7 @@ export default function SplashScreen({ identity }: SplashScreenProps) {
 
   return (
     <div
+      data-splash-screen="true"
       role="status"
       aria-live="polite"
       aria-label={`Memuat ${identity.village_name}`}

@@ -28,7 +28,7 @@ export default async function PemerintahanPage() {
         <div className="relative mx-auto max-w-7xl space-y-16 px-4 sm:px-6 lg:px-8">
           {/* Kepala Desa Spotlight */}
           {kades ? (
-            <div className="mx-auto max-w-4xl">
+            <div data-reveal="up" className="mx-auto max-w-4xl">
               <div className="relative overflow-hidden rounded-[2rem] border border-slate-200/70 bg-white shadow-card">
                 <div className="h-2 w-full bg-gradient-to-r from-primary via-emerald-400 to-accent" />
                 <div className="grid grid-cols-1 items-center gap-8 p-8 sm:grid-cols-12 sm:p-10 lg:p-12">
@@ -82,7 +82,10 @@ export default async function PemerintahanPage() {
               </div>
             </div>
           ) : (
-            <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+            <div
+              data-reveal="up"
+              className="rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500"
+            >
               Data pimpinan desa belum tersedia.
             </div>
           )}
@@ -91,15 +94,26 @@ export default async function PemerintahanPage() {
           {otherOfficials.length > 0 && (
             <div>
               <div className="mb-10 text-center">
-                <div className="inline-flex items-center gap-2 rounded-full bg-primary-light px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary">
+                <div
+                  data-reveal="up"
+                  className="inline-flex items-center gap-2 rounded-full bg-primary-light px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary"
+                >
                   <Users className="h-3.5 w-3.5" />
                   <span>Perangkat Desa</span>
                 </div>
-                <h3 className="mt-4 font-heading text-2xl font-black tracking-tight text-slate-900">
+                <h3
+                  data-heading-reveal
+                  className="mt-4 font-heading text-2xl font-black tracking-tight text-slate-900"
+                >
                   Perangkat &amp; Pelaksana Teknis Desa
                 </h3>
               </div>
-              <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
+              <div
+                data-stagger
+                data-stagger-y="24"
+                data-stagger-step="0.07"
+                className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4"
+              >
                 {otherOfficials.map((officer) => (
                   <div
                     key={officer.id}

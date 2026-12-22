@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ArrowUpRight,
   ArrowDownLeft,
@@ -10,6 +10,14 @@ import {
   FileSpreadsheet,
 } from 'lucide-react';
 import { APBDesRecord } from '@/lib/types/database';
+import {
+  gsap,
+  useGsap,
+  MOTION_QUERY,
+  afterSplash,
+  makeContextSafe,
+  createCounterFromText,
+} from '@/lib/motion/gsap';
 
 interface APBDesViewProps {
   records: APBDesRecord[];
@@ -17,6 +25,110 @@ interface APBDesViewProps {
 
 export default function APBDesView({ records }: APBDesViewProps) {
   const [activeTab, setActiveTab] = useState<'all' | 'pendapatan' | 'belanja' | 'pembiayaan'>('all');
+  const viewRef = useRef<HTMLDivElement>(null);
+  const previousTabRef = useRef<string | null>(null);
+
+  /* Ringkasan: angka count-up & progress bar tumbuh saat masuk layar */
+  useGsap(
+    () => {
+      const root = viewRef.current;
+      if (!root) return;
+
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_QUERY, (_context, contextSafe) => {
+        const safe = makeContextSafe(contextSafe);
+        const restores: Array<() => void> = [];
+
+        const build = safe(() => {
+          gsap.utils
+            .toArray<HTMLElement>('[data-apbdes-card]', root)
+            .forEach((card) => {
+              gsap.utils.toArray<HTMLElement>('[data-counter]', card).forEach((el) => {
+                const counter = createCounterFromText(el, {
+                  trigger: card,
+                  start: 'top 86%',
+                  duration: 1.5,
+                });
+                if (counter) restores.push(counter.restore);
+              });
+
+              const bar = card.querySelector<HTMLElement>('[data-apbdes-bar]');
+              if (!bar) return;
+              gsap.set(bar, { scaleX: 0, transformOrigin: 'left center' });
+              gsap.to(bar, {
+                scaleX: 1,
+                duration: 1.15,
+                delay: 0.2,
+                ease: 'power3.out',
+                scrollTrigger: { trigger: card, start: 'top 86%', once: true },
+              });
+            });
+
+          return () => {
+            restores.forEach((restore) => restore());
+          };
+        });
+
+        const stopWaiting = afterSplash(build);
+        return () => stopWaiting();
+      });
+    },
+    [],
+    viewRef
+  );
+
+  /* Baris tabel muncul bertahap; diulang halus saat tab diganti */
+  useGsap(
+    () => {
+      const root = viewRef.current;
+      if (!root) return;
+
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_QUERY, (_context, contextSafe) => {
+        const safe = makeContextSafe(contextSafe);
+        const isTabChange =
+          previousTabRef.current !== null && previousTabRef.current !== activeTab;
+        previousTabRef.current = activeTab;
+
+        const build = safe(() => {
+          const tbody = root.querySelector<HTMLElement>('tbody');
+          if (!tbody) return;
+          const rows = Array.from(tbody.children) as HTMLElement[];
+          if (!rows.length) return;
+
+          const fromVars = { autoAlpha: 0, y: isTabChange ? 12 : 18 };
+          const toVars = {
+            autoAlpha: 1,
+            y: 0,
+            duration: isTabChange ? 0.42 : 0.55,
+            stagger: isTabChange ? 0.035 : 0.05,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity,visibility',
+          };
+
+          if (isTabChange) {
+            gsap.fromTo(rows, fromVars, toVars);
+            return;
+          }
+
+          const rect = tbody.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.9) {
+            gsap.fromTo(rows, fromVars, toVars);
+          } else {
+            gsap.fromTo(rows, fromVars, {
+              ...toVars,
+              scrollTrigger: { trigger: tbody, start: 'top 90%', once: true },
+            });
+          }
+        });
+
+        const stopWaiting = afterSplash(build);
+        return () => stopWaiting();
+      });
+    },
+    [activeTab],
+    viewRef
+  );
 
   if (records.length === 0) {
     return (
@@ -108,14 +220,15 @@ export default function APBDesView({ records }: APBDesViewProps) {
   ];
 
   return (
-    <div className="space-y-12">
+    <div ref={viewRef} className="space-y-12">
       {/* 3 Summary Cards */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+      <div data-stagger data-stagger-y="24" className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {summaryCards.map((card) => {
           const Icon = card.icon;
           return (
             <div
               key={card.label}
+              data-apbdes-card
               className="group relative overflow-hidden rounded-3xl border border-slate-200/70 bg-white p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-card sm:p-8"
             >
               <div className="mb-5 flex items-center justify-between gap-3">
@@ -130,7 +243,10 @@ export default function APBDesView({ records }: APBDesViewProps) {
                   <Icon className="h-5 w-5" />
                 </div>
               </div>
-              <div className="font-heading text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+              <div
+                data-counter
+                className="font-heading text-2xl font-black tracking-tight text-slate-900 tabular-nums sm:text-3xl"
+              >
                 Rp {card.value.toLocaleString('id-ID')}
               </div>
               <p className="mt-1 text-xs text-slate-500">
@@ -140,11 +256,14 @@ export default function APBDesView({ records }: APBDesViewProps) {
               <div className="mt-6 space-y-1.5">
                 <div className="flex justify-between text-xs font-semibold text-slate-600">
                   <span>{card.percentLabel}</span>
-                  <span>{card.percent}%</span>
+                  <span data-counter className="tabular-nums">
+                    {card.percent}%
+                  </span>
                 </div>
                 <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className={`h-full rounded-full transition-all duration-1000 ${card.barClass}`}
+                    data-apbdes-bar
+                    className={`h-full rounded-full ${card.barClass}`}
                     style={{ width: `${card.percent}%` }}
                   />
                 </div>
@@ -155,7 +274,7 @@ export default function APBDesView({ records }: APBDesViewProps) {
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-4">
+      <div data-reveal="up" className="flex flex-wrap gap-2 border-b border-slate-200 pb-4">
         {[
           { key: 'all', label: 'Seluruh Transaksi' },
           { key: 'pendapatan', label: 'Pendapatan Desa' },
@@ -177,7 +296,11 @@ export default function APBDesView({ records }: APBDesViewProps) {
       </div>
 
       {/* Breakdown Table */}
-      <div className="overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-soft">
+      <div
+        data-reveal="up"
+        data-reveal-delay="0.08"
+        className="overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-soft"
+      >
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-extrabold uppercase text-slate-600">

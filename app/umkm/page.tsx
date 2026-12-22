@@ -23,14 +23,22 @@ export default async function UMKMPage() {
         <div className="pointer-events-none absolute inset-0 bg-soft-grid-dark opacity-40" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {products.length === 0 ? (
-            <div className="rounded-[2rem] border border-slate-200/70 bg-white p-12 text-center shadow-soft">
+            <div
+              data-reveal="up"
+              className="rounded-[2rem] border border-slate-200/70 bg-white p-12 text-center shadow-soft"
+            >
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-light text-primary">
                 <Store className="h-8 w-8" />
               </div>
               <p className="text-sm text-slate-500">Belum ada produk UMKM yang dipublikasikan.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+              data-stagger
+              data-stagger-y="26"
+              data-stagger-step="0.07"
+              className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3"
+            >
               {products.map((item) => (
                 <div
                   key={item.id}

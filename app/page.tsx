@@ -58,19 +58,31 @@ export default async function HomePage() {
                 <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                   {section.title && (
                     <div className="mx-auto mb-10 max-w-2xl text-center">
-                      <h2 className="font-heading text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
+                      <h2
+                        data-heading-reveal
+                        className="font-heading text-3xl font-black tracking-tight text-slate-900 sm:text-4xl"
+                      >
                         {section.title}
                       </h2>
                       {section.subtitle && (
-                        <p className="mt-3 text-sm leading-relaxed text-slate-500 sm:text-base">
+                        <p
+                          data-reveal="up"
+                          data-reveal-delay="0.1"
+                          className="mt-3 text-sm leading-relaxed text-slate-500 sm:text-base"
+                        >
                           {section.subtitle}
                         </p>
                       )}
-                      <div className="mx-auto mt-5 h-1 w-16 rounded-full bg-gradient-to-r from-primary to-accent" />
+                      <div
+                        data-reveal="line"
+                        data-reveal-delay="0.18"
+                        className="mx-auto mt-5 h-1 w-16 rounded-full bg-gradient-to-r from-primary to-accent"
+                      />
                     </div>
                   )}
                   {section.content?.html && (
                     <div
+                      data-reveal="up"
                       className="prose-desa mx-auto max-w-4xl rounded-3xl border border-slate-100 bg-white/80 p-6 text-slate-700 shadow-sm sm:p-10"
                       dangerouslySetInnerHTML={{ __html: section.content.html }}
                     />
