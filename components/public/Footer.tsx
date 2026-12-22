@@ -1,6 +1,16 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { MapPin, Phone, Mail, Facebook, Instagram, Youtube, ExternalLink } from 'lucide-react';
+import {
+  MapPin,
+  Phone,
+  Mail,
+  Facebook,
+  Instagram,
+  Youtube,
+  ExternalLink,
+  ArrowRight,
+  ShieldCheck,
+} from 'lucide-react';
 import { SiteIdentity, SiteFooter } from '@/lib/types/database';
 
 interface FooterProps {
@@ -8,154 +18,262 @@ interface FooterProps {
   footer: SiteFooter;
 }
 
+const quickLinks = [
+  { href: '/visi-misi', label: 'Visi & Misi' },
+  { href: '/sejarah', label: 'Sejarah Desa' },
+  { href: '/pemerintahan', label: 'Struktur Pemerintahan' },
+  { href: '/apbdes', label: 'Transparansi APBDes' },
+  { href: '/umkm', label: 'Potensi & UMKM Desa' },
+  { href: '/pengaduan', label: 'Layanan Aspirasi Warga' },
+];
+
 export default function Footer({ identity, footer }: FooterProps) {
+  const hasSocial = Boolean(
+    footer.social_media.facebook ||
+      footer.social_media.instagram ||
+      footer.social_media.youtube
+  );
+
   return (
-    <footer className="bg-slate-900 text-slate-300 pt-16 pb-12 border-t border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+    <footer className="relative overflow-hidden bg-slate-950 text-slate-300">
+      {/* Decorative background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-emerald-950/90 to-slate-950" />
+      <div className="absolute inset-0 bg-soft-grid opacity-40" />
+      <div
+        data-parallax="22"
+        className="pointer-events-none absolute -top-32 right-[-6%] h-80 w-80 rounded-full bg-primary/20 blur-3xl"
+      />
+      <div
+        data-parallax="-18"
+        className="pointer-events-none absolute bottom-[-10rem] left-[-4%] h-72 w-72 rounded-full bg-accent/10 blur-3xl"
+      />
+      <div className="relative h-1 w-full bg-gradient-to-r from-primary via-accent to-primary" />
+
+      <div className="relative mx-auto max-w-7xl px-4 pb-10 pt-16 sm:px-6 lg:px-8">
+        <div data-stagger data-stagger-y="22" className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           {/* Identity & About */}
-          <div className="space-y-4">
-            <div className="flex items-center space-x-3">
-              <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-slate-700 bg-white/10 p-0.5">
-                <Image
-                  src={identity.logo_url}
-                  alt={identity.village_name}
-                  fill
-                  className="object-contain"
-                />
+          <div className="space-y-5 lg:col-span-4">
+            <Link href="/" className="group inline-flex items-center gap-3.5">
+              <div className="rounded-2xl bg-gradient-to-br from-primary via-primary to-accent p-[2px] shadow-glow transition-transform duration-300 group-hover:scale-105">
+                <div className="relative h-12 w-12 overflow-hidden rounded-[14px] bg-white">
+                  <Image
+                    src={identity.logo_url}
+                    alt={identity.village_name}
+                    fill
+                    className="object-contain p-1.5"
+                    sizes="48px"
+                  />
+                </div>
               </div>
-              <span className="text-xl font-bold text-white tracking-tight">
-                {identity.village_name}
-              </span>
-            </div>
-            <p className="text-sm text-slate-400 leading-relaxed">
+              <div>
+                <div className="font-heading text-lg font-black tracking-tight text-white">
+                  {identity.village_name}
+                </div>
+                <div className="mt-0.5 text-[11px] font-medium text-emerald-200/80">
+                  Kec. {identity.subdistrict}, Kab. {identity.district}
+                </div>
+              </div>
+            </Link>
+
+            <p className="max-w-md text-sm leading-relaxed text-slate-400">
               {footer.about_text}
             </p>
-            <div className="flex items-center space-x-3 pt-2">
-              {footer.social_media.facebook && (
-                <a
-                  href={footer.social_media.facebook}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 hover:text-white hover:bg-primary transition-all"
-                >
-                  <Facebook className="w-4 h-4" />
-                </a>
-              )}
-              {footer.social_media.instagram && (
-                <a
-                  href={footer.social_media.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 hover:text-white hover:bg-primary transition-all"
-                >
-                  <Instagram className="w-4 h-4" />
-                </a>
-              )}
-              {footer.social_media.youtube && (
-                <a
-                  href={footer.social_media.youtube}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 hover:text-white hover:bg-primary transition-all"
-                >
-                  <Youtube className="w-4 h-4" />
-                </a>
-              )}
+
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>Portal Informasi Resmi Desa</span>
             </div>
+
+            {hasSocial && (
+              <div className="flex items-center gap-3 pt-1">
+                {footer.social_media.facebook && (
+                  <a
+                    href={footer.social_media.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Facebook Desa"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary hover:text-white"
+                  >
+                    <Facebook className="h-4 w-4" />
+                  </a>
+                )}
+                {footer.social_media.instagram && (
+                  <a
+                    href={footer.social_media.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram Desa"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary hover:text-white"
+                  >
+                    <Instagram className="h-4 w-4" />
+                  </a>
+                )}
+                {footer.social_media.youtube && (
+                  <a
+                    href={footer.social_media.youtube}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="YouTube Desa"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary hover:text-white"
+                  >
+                    <Youtube className="h-4 w-4" />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Quick Links */}
-          <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4 border-l-2 border-primary pl-3">
+          <div className="lg:col-span-2">
+            <h3 className="mb-5 text-xs font-extrabold uppercase tracking-[0.18em] text-white">
               Tautan Cepat
             </h3>
-            <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link href="/visi-misi" className="hover:text-primary transition-colors flex items-center space-x-1">
-                  <span>› Visi & Misi</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/sejarah" className="hover:text-primary transition-colors flex items-center space-x-1">
-                  <span>› Sejarah Desa</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/pemerintahan" className="hover:text-primary transition-colors flex items-center space-x-1">
-                  <span>› Struktur Pemerintahan</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/apbdes" className="hover:text-primary transition-colors flex items-center space-x-1">
-                  <span>› Transparansi APBDes</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/umkm" className="hover:text-primary transition-colors flex items-center space-x-1">
-                  <span>› Potensi & UMKM Desa</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/pengaduan" className="hover:text-primary transition-colors flex items-center space-x-1">
-                  <span>› Layanan Aspirasi Warga</span>
-                </Link>
-              </li>
+            <ul className="space-y-3 text-sm">
+              {quickLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="group inline-flex items-center gap-2 text-slate-400 transition-colors hover:text-emerald-300"
+                  >
+                    <ArrowRight className="h-3.5 w-3.5 text-primary opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
+                    <span className="-ml-5 transition-all duration-200 group-hover:ml-0">
+                      {link.label}
+                    </span>
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           {/* Contact Office */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4 border-l-2 border-primary pl-3">
+          <div className="space-y-4 lg:col-span-3">
+            <h3 className="text-xs font-extrabold uppercase tracking-[0.18em] text-white">
               Kantor Desa
             </h3>
-            <div className="flex items-start space-x-3 text-sm text-slate-400">
-              <MapPin className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-              <span>{footer.office_address}</span>
+            <div className="flex items-start gap-3 text-sm text-slate-400">
+              <div className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-primary/15 text-emerald-400">
+                <MapPin className="h-4 w-4" />
+              </div>
+              <span className="leading-relaxed">{footer.office_address}</span>
             </div>
-            <div className="flex items-center space-x-3 text-sm text-slate-400">
-              <Phone className="w-4 h-4 text-primary flex-shrink-0" />
-              <a
-                href={`https://wa.me/${footer.whatsapp.replace(/[^0-9]/g, '')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-white transition-colors flex items-center space-x-1"
-              >
-                <span>WhatsApp: {footer.whatsapp}</span>
-                <ExternalLink className="w-3 h-3 ml-1 text-slate-500" />
-              </a>
-            </div>
-            <div className="flex items-center space-x-3 text-sm text-slate-400">
-              <Mail className="w-4 h-4 text-primary flex-shrink-0" />
-              <a href={`mailto:${footer.email}`} className="hover:text-white transition-colors">
-                {footer.email}
-              </a>
-            </div>
+            {footer.whatsapp && (
+              <div className="flex items-center gap-3 text-sm text-slate-400">
+                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-primary/15 text-emerald-400">
+                  <Phone className="h-4 w-4" />
+                </div>
+                <a
+                  href={`https://wa.me/${footer.whatsapp.replace(/[^0-9]/g, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 transition-colors hover:text-emerald-300"
+                >
+                  <span>WhatsApp: {footer.whatsapp}</span>
+                  <ExternalLink className="ml-0.5 h-3 w-3 text-slate-500" />
+                </a>
+              </div>
+            )}
+            {footer.email && (
+              <div className="flex items-center gap-3 text-sm text-slate-400">
+                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-primary/15 text-emerald-400">
+                  <Mail className="h-4 w-4" />
+                </div>
+                <a
+                  href={`mailto:${footer.email}`}
+                  className="transition-colors hover:text-emerald-300"
+                >
+                  {footer.email}
+                </a>
+              </div>
+            )}
           </div>
 
           {/* Map Embed */}
-          <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4 border-l-2 border-primary pl-3">
-              Lokasi Kantor
+          <div className="lg:col-span-3">
+            <h3 className="mb-5 text-xs font-extrabold uppercase tracking-[0.18em] text-white">
+              Lokasi Desa
             </h3>
-            <div className="w-full h-44 rounded-xl overflow-hidden border border-slate-800 shadow-inner">
-              <iframe
-                title="Peta Lokasi Desa"
-                src={footer.maps_embed}
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
+            {footer.maps_embed ? (
+              <div className="h-48 w-full overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-1 shadow-card">
+                <iframe
+                  title="Peta Lokasi Desa"
+                  src={footer.maps_embed}
+                  width="100%"
+                  height="100%"
+                  className="h-full w-full rounded-xl"
+                  style={{ border: 0 }}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+            ) : (
+              <div className="flex h-48 w-full items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/5 px-6 text-center text-xs text-slate-400">
+                Peta lokasi belum tersedia.
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Program supporter */}
+        <div
+          data-reveal="up"
+          data-reveal-start="top bottom-=40"
+          className="mt-12 flex flex-col items-center justify-between gap-5 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-5 sm:flex-row sm:px-6"
+        >
+          <p className="max-w-xl text-center text-xs leading-relaxed text-slate-400 sm:text-left">
+            Website ini dipersembahkan oleh{' '}
+            <span className="font-semibold text-slate-200">Mahasiswa Universitas Teknokrat</span>{' '}
+            melalui dukungan{' '}
+            <span className="font-semibold text-emerald-300">Program Kemdikbudristek RI</span>.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm">
+              <Image
+                src="/images/partners/bima-icon.png"
+                alt="Logo BIMA Kemdiktisaintek"
+                width={1024}
+                height={1024}
+                className="h-full w-full object-contain"
+                sizes="40px"
+              />
+            </div>
+            <div className="flex h-10 items-center justify-center rounded-xl bg-white px-3 py-2 shadow-sm">
+              <Image
+                src="/images/partners/bima-kemdiktisaintek.png"
+                alt="Logo BIMA Kemdiktisaintek"
+                width={2550}
+                height={770}
+                className="h-5 w-auto object-contain sm:h-6"
+                sizes="160px"
+              />
+            </div>
+            <div className="flex h-10 items-center justify-center rounded-xl bg-white px-3 py-2 shadow-sm">
+              <Image
+                src="/images/partners/diktisaintek-berdampak.png"
+                alt="Logo Diktisaintek Berdampak"
+                width={1630}
+                height={481}
+                className="h-5 w-auto object-contain sm:h-6"
+                sizes="150px"
               />
             </div>
           </div>
         </div>
 
         {/* Bottom copyright */}
-        <div className="mt-12 pt-8 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} {identity.village_name}. Seluruh Hak Cipta Dilindungi.</p>
-          <p className="mt-2 sm:mt-0">Sistem Informasi Desa Modern (Next.js & Supabase)</p>
+        <div
+          data-reveal="fade"
+          data-reveal-start="top bottom-=20"
+          className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-7 text-center text-xs text-slate-500 sm:flex-row sm:text-left"
+        >
+          <p>
+            © {new Date().getFullYear()}{' '}
+            <span className="font-semibold text-slate-300">{identity.village_name}</span>. Seluruh
+            Hak Cipta Dilindungi.
+          </p>
+          <p className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            <span>Sistem Informasi Desa Modern</span>
+          </p>
         </div>
       </div>
     </footer>

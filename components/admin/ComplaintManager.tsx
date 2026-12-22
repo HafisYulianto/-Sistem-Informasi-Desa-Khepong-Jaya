@@ -133,6 +133,11 @@ export default function ComplaintManager({ initialComplaints }: ComplaintManager
 
       {/* Complaints List */}
       <div className="space-y-4">
+        {complaints.length === 0 && (
+          <div className="bg-white rounded-3xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+            Belum ada pengaduan warga yang masuk.
+          </div>
+        )}
         {complaints.map((item) => {
           const badge =
             item.status === 'selesai'
