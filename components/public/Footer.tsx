@@ -39,12 +39,18 @@ export default function Footer({ identity, footer }: FooterProps) {
       {/* Decorative background */}
       <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-emerald-950/90 to-slate-950" />
       <div className="absolute inset-0 bg-soft-grid opacity-40" />
-      <div className="pointer-events-none absolute -top-32 right-[-6%] h-80 w-80 rounded-full bg-primary/20 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-[-10rem] left-[-4%] h-72 w-72 rounded-full bg-accent/10 blur-3xl" />
+      <div
+        data-parallax="22"
+        className="pointer-events-none absolute -top-32 right-[-6%] h-80 w-80 rounded-full bg-primary/20 blur-3xl"
+      />
+      <div
+        data-parallax="-18"
+        className="pointer-events-none absolute bottom-[-10rem] left-[-4%] h-72 w-72 rounded-full bg-accent/10 blur-3xl"
+      />
       <div className="relative h-1 w-full bg-gradient-to-r from-primary via-accent to-primary" />
 
       <div className="relative mx-auto max-w-7xl px-4 pb-10 pt-16 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+        <div data-stagger data-stagger-y="22" className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           {/* Identity & About */}
           <div className="space-y-5 lg:col-span-4">
             <Link href="/" className="group inline-flex items-center gap-3.5">
@@ -208,7 +214,11 @@ export default function Footer({ identity, footer }: FooterProps) {
         </div>
 
         {/* Program supporter */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-5 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-5 sm:flex-row sm:px-6">
+        <div
+          data-reveal="up"
+          data-reveal-start="top bottom-=40"
+          className="mt-12 flex flex-col items-center justify-between gap-5 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-5 sm:flex-row sm:px-6"
+        >
           <p className="max-w-xl text-center text-xs leading-relaxed text-slate-400 sm:text-left">
             Website ini dipersembahkan oleh{' '}
             <span className="font-semibold text-slate-200">Mahasiswa Universitas Teknokrat</span>{' '}
@@ -250,7 +260,11 @@ export default function Footer({ identity, footer }: FooterProps) {
         </div>
 
         {/* Bottom copyright */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-7 text-center text-xs text-slate-500 sm:flex-row sm:text-left">
+        <div
+          data-reveal="fade"
+          data-reveal-start="top bottom-=20"
+          className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-7 text-center text-xs text-slate-500 sm:flex-row sm:text-left"
+        >
           <p>
             © {new Date().getFullYear()}{' '}
             <span className="font-semibold text-slate-300">{identity.village_name}</span>. Seluruh

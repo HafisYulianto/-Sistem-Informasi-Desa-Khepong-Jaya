@@ -1,3 +1,6 @@
+'use client';
+
+import { useRef } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -11,6 +14,15 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
+import {
+  gsap,
+  ScrollTrigger,
+  useGsap,
+  MOTION_QUERY,
+  afterSplash,
+  makeContextSafe,
+  createCounterFromText,
+} from '@/lib/motion/gsap';
 
 interface StatItem {
   label: string;
@@ -114,18 +126,28 @@ function PopulationSparkline() {
           </linearGradient>
         </defs>
         <path
+          data-spark-area
+          d="M2 46 C10 44 14 39 22 41 C30 43 32 32 40 35 C48 38 52 25 60 27 C68 29 72 17 81 20 C89 22 93 11 101 12 C108 13 112 6 118 3 L118 60 L2 60 Z"
+          fill="url(#statisticsSparklineFill)"
+        />
+        <path
+          data-spark-line
           d="M2 46 C10 44 14 39 22 41 C30 43 32 32 40 35 C48 38 52 25 60 27 C68 29 72 17 81 20 C89 22 93 11 101 12 C108 13 112 6 118 3"
           fill="none"
           stroke="url(#statisticsSparklineStroke)"
           strokeWidth="2.4"
           strokeLinecap="round"
         />
-        <path
-          d="M2 46 C10 44 14 39 22 41 C30 43 32 32 40 35 C48 38 52 25 60 27 C68 29 72 17 81 20 C89 22 93 11 101 12 C108 13 112 6 118 3 L118 60 L2 60 Z"
-          fill="url(#statisticsSparklineFill)"
+        <circle data-spark-dot cx="118" cy="3" r="6" fill="#6ee7b7" fillOpacity="0.18" />
+        <circle
+          data-spark-dot
+          cx="118"
+          cy="3"
+          r="3"
+          fill="#6ee7b7"
+          stroke="#04170f"
+          strokeWidth="1.5"
         />
-        <circle cx="118" cy="3" r="6" fill="#6ee7b7" fillOpacity="0.18" />
-        <circle cx="118" cy="3" r="3" fill="#6ee7b7" stroke="#04170f" strokeWidth="1.5" />
       </svg>
     </div>
   );
@@ -141,21 +163,25 @@ function TopographicLines() {
       aria-hidden="true"
     >
       <path
+        data-topo-path
         d="M130 -10 C90 20 155 36 105 62 C62 84 125 104 82 132 C50 154 100 172 82 195"
         stroke="currentColor"
         strokeWidth="1.2"
       />
       <path
+        data-topo-path
         d="M150 -10 C110 20 175 36 125 62 C82 84 145 104 102 132 C70 154 120 172 102 195"
         stroke="currentColor"
         strokeWidth="1.2"
       />
       <path
+        data-topo-path
         d="M170 -10 C130 20 195 36 145 62 C102 84 165 104 122 132 C90 154 140 172 122 195"
         stroke="currentColor"
         strokeWidth="1.2"
       />
       <path
+        data-topo-path
         d="M110 -10 C70 20 135 36 85 62 C42 84 105 104 62 132 C30 154 80 172 62 195"
         stroke="currentColor"
         strokeWidth="1.2"
@@ -188,9 +214,124 @@ export default function StatisticsSection({ title, subtitle, content }: Statisti
   const totalGender = demographics.male + demographics.female || 1;
   const maleShare = Math.min(100, Math.max(0, (demographics.male / totalGender) * 100));
   const maxAgeValue = Math.max(...demographics.ageGroups.map((group) => group.value), 1);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGsap(
+    () => {
+      const section = sectionRef.current;
+      if (!section) return;
+
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_QUERY, (_context, contextSafe) => {
+        const safe = makeContextSafe(contextSafe);
+        const restores: Array<() => void> = [];
+
+        const build = safe(() => {
+          /* Counter angka statistik, demografi, dan distribusi lahan */
+          gsap.utils
+            .toArray<HTMLElement>('[data-counter]', section)
+            .forEach((el) => {
+              const trigger = el.closest<HTMLElement>('[data-chart-card]') ?? el;
+              const counter = createCounterFromText(el, {
+                trigger,
+                start: 'top 84%',
+                duration: 1.5,
+              });
+              if (counter) restores.push(counter.restore);
+            });
+
+          /* Bar & pill bertambah panjang saat kartu masuk layar */
+          const growBars = gsap.utils.toArray<HTMLElement>('[data-grow-bar]', section);
+          if (growBars.length) {
+            gsap.set(growBars, { scaleX: 0, transformOrigin: 'left center' });
+            ScrollTrigger.batch(growBars, {
+              start: 'top 91%',
+              once: true,
+              interval: 0.08,
+              batchMax: 8,
+              onEnter: safe((batch: Element[]) => {
+                gsap.to(batch as HTMLElement[], {
+                  scaleX: 1,
+                  duration: 1.1,
+                  stagger: 0.07,
+                  ease: 'power3.out',
+                  overwrite: true,
+                });
+              }) as any,
+            });
+          }
+
+          /* Sparkline penduduk: garis digambar bertahap */
+          const sparkLine = section.querySelector<SVGPathElement>('[data-spark-line]');
+          if (sparkLine) {
+            const trigger = sparkLine.closest('[data-chart-card]') ?? sparkLine;
+            const length = sparkLine.getTotalLength();
+            gsap.set(sparkLine, { strokeDasharray: length, strokeDashoffset: length });
+            gsap.to(sparkLine, {
+              strokeDashoffset: 0,
+              duration: 1.8,
+              ease: 'power2.inOut',
+              scrollTrigger: { trigger, start: 'top 82%', once: true },
+            });
+
+            const sparkArea = section.querySelector<SVGPathElement>('[data-spark-area]');
+            if (sparkArea) {
+              gsap.set(sparkArea, { autoAlpha: 0 });
+              gsap.to(sparkArea, {
+                autoAlpha: 1,
+                duration: 0.9,
+                delay: 0.7,
+                ease: 'power2.out',
+                scrollTrigger: { trigger, start: 'top 82%', once: true },
+              });
+            }
+
+            const sparkDots = gsap.utils.toArray<SVGElement>('[data-spark-dot]', section);
+            if (sparkDots.length) {
+              gsap.set(sparkDots, { autoAlpha: 0 });
+              gsap.to(sparkDots, {
+                autoAlpha: 1,
+                duration: 0.45,
+                delay: 1.5,
+                ease: 'power2.out',
+                scrollTrigger: { trigger, start: 'top 82%', once: true },
+              });
+            }
+          }
+
+          /* Garis topografi kartu luas wilayah */
+          const topoPaths = gsap.utils.toArray<SVGPathElement>('[data-topo-path]', section);
+          if (topoPaths.length) {
+            const trigger = topoPaths[0].closest('[data-chart-card]') ?? topoPaths[0];
+            topoPaths.forEach((path) => {
+              const length = path.getTotalLength();
+              gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
+              gsap.to(path, {
+                strokeDashoffset: 0,
+                duration: 1.6,
+                ease: 'power2.inOut',
+                stagger: 0.12,
+                scrollTrigger: { trigger, start: 'top 82%', once: true },
+              });
+            });
+          }
+
+          return () => {
+            restores.forEach((restore) => restore());
+          };
+        });
+
+        const stopWaiting = afterSplash(build);
+        return () => stopWaiting();
+      });
+    },
+    [],
+    sectionRef
+  );
 
   return (
     <section
+      ref={sectionRef}
       id="statistik"
       className="relative scroll-mt-24 overflow-hidden bg-[#03130d] py-16 text-white sm:py-20"
     >
@@ -204,32 +345,52 @@ export default function StatisticsSection({ title, subtitle, content }: Statisti
       />
       <div className="absolute inset-0 bg-soft-grid opacity-40" />
       <div className="pointer-events-none absolute -top-28 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 right-1/5 h-96 w-96 rounded-full bg-accent/10 blur-3xl" />
+      <div
+        data-parallax="-24"
+        className="pointer-events-none absolute -bottom-32 right-1/5 h-96 w-96 rounded-full bg-accent/10 blur-3xl"
+      />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-10 max-w-3xl text-center sm:mb-12">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-amber-200/90 backdrop-blur-sm">
+          <div
+            data-reveal="up"
+            className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-amber-200/90 backdrop-blur-sm"
+          >
             <Award className="h-3.5 w-3.5" />
             <span>Data Desa</span>
           </div>
-          <h2 className="font-heading text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-[2.6rem]">
+          <h2
+            data-heading-reveal
+            className="font-heading text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-[2.6rem]"
+          >
             {title || 'Infografis & Statistik Desa'}
           </h2>
           {subtitle && (
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-300/80 sm:text-[15px]">
+            <p
+              data-reveal="up"
+              data-reveal-delay="0.12"
+              className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-300/80 sm:text-[15px]"
+            >
               {subtitle}
             </p>
           )}
-          <div className="mx-auto mt-5 h-1 w-14 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-400" />
+          <div
+            data-reveal="line"
+            data-reveal-delay="0.2"
+            className="mx-auto mt-5 h-1 w-14 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-400"
+          />
         </div>
 
         {stats.length === 0 ? (
-          <div className="mx-auto max-w-xl rounded-2xl border border-white/10 bg-white/5 p-8 text-center text-sm text-slate-300 backdrop-blur-sm">
+          <div
+            data-reveal="up"
+            className="mx-auto max-w-xl rounded-2xl border border-white/10 bg-white/5 p-8 text-center text-sm text-slate-300 backdrop-blur-sm"
+          >
             Data statistik desa belum tersedia.
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div data-stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {stats.map((stat, index) => {
                 const IconComponent = (stat.icon && iconMap[stat.icon]) || Users;
                 const statType = resolveStatType(stat, index);
@@ -241,6 +402,7 @@ export default function StatisticsSection({ title, subtitle, content }: Statisti
                 return (
                   <div
                     key={index}
+                    data-chart-card
                     className="group relative flex h-full flex-col overflow-hidden rounded-[1.35rem] border border-white/10 bg-gradient-to-br from-white/[0.075] via-white/[0.04] to-white/[0.025] p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400/25 hover:bg-white/[0.07] sm:p-6"
                   >
                     {statType === 'area' && <TopographicLines />}
@@ -256,7 +418,10 @@ export default function StatisticsSection({ title, subtitle, content }: Statisti
                     </div>
 
                     <div className="relative">
-                      <div className="whitespace-nowrap font-heading text-[2rem] font-black leading-none tracking-tight text-white sm:text-[2.15rem] xl:text-[2.25rem]">
+                      <div
+                        data-counter
+                        className="whitespace-nowrap font-heading text-[2rem] font-black leading-none tracking-tight text-white tabular-nums sm:text-[2.15rem] xl:text-[2.25rem]"
+                      >
                         {stat.value}
                       </div>
                       <div className="mt-2 text-[13px] font-semibold leading-tight text-slate-100">
@@ -282,6 +447,7 @@ export default function StatisticsSection({ title, subtitle, content }: Statisti
                         <>
                           <div className="h-1.5 w-full overflow-hidden rounded-full bg-emerald-950/70 ring-1 ring-inset ring-white/5">
                             <div
+                              data-grow-bar
                               className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-300"
                               style={{ width: '66%' }}
                             />
@@ -306,6 +472,7 @@ export default function StatisticsSection({ title, subtitle, content }: Statisti
                             {Array.from({ length: hamletCount }).map((_, pillIndex) => (
                               <span
                                 key={pillIndex}
+                                data-grow-bar
                                 className="h-1.5 w-5 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-300"
                               />
                             ))}
@@ -320,9 +487,12 @@ export default function StatisticsSection({ title, subtitle, content }: Statisti
             </div>
 
             {/* Bottom infographic cards */}
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div data-stagger className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {/* Demographics & age composition */}
-              <div className="rounded-[1.35rem] border border-white/10 bg-gradient-to-br from-white/[0.075] via-white/[0.04] to-white/[0.025] p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-md sm:p-6">
+              <div
+                data-chart-card
+                className="rounded-[1.35rem] border border-white/10 bg-gradient-to-br from-white/[0.075] via-white/[0.04] to-white/[0.025] p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-md sm:p-6"
+              >
                 <h3 className="text-sm font-bold tracking-tight text-white sm:text-[15px]">
                   Komposisi Demografi &amp; Usia
                 </h3>
@@ -330,19 +500,26 @@ export default function StatisticsSection({ title, subtitle, content }: Statisti
                   <div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                       <div
+                        data-grow-bar
                         className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-300"
                         style={{ width: `${maleShare}%` }}
                       />
                     </div>
                     <div className="mt-2.5 flex items-start justify-between gap-3">
                       <div>
-                        <div className="font-heading text-base font-black leading-none text-white">
+                        <div
+                          data-counter
+                          className="font-heading text-base font-black leading-none text-white tabular-nums"
+                        >
                           {formatPercent(demographics.male)}
                         </div>
                         <div className="mt-1 text-[10px] text-emerald-100/55">Laki-laki</div>
                       </div>
                       <div className="text-right">
-                        <div className="font-heading text-base font-black leading-none text-white">
+                        <div
+                          data-counter
+                          className="font-heading text-base font-black leading-none text-white tabular-nums"
+                        >
                           {formatPercent(demographics.female)}
                         </div>
                         <div className="mt-1 text-[10px] text-emerald-100/55">Perempuan</div>
@@ -359,13 +536,17 @@ export default function StatisticsSection({ title, subtitle, content }: Statisti
                         <span className="text-[10px] text-emerald-100/60">{group.label}</span>
                         <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                           <div
+                            data-grow-bar
                             className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300"
                             style={{
                               width: `${Math.min(100, Math.max(0, (group.value / maxAgeValue) * 100))}%`,
                             }}
                           />
                         </div>
-                        <span className="text-right text-[11px] font-bold text-white">
+                        <span
+                          data-counter
+                          className="text-right text-[11px] font-bold text-white tabular-nums"
+                        >
                           {formatPercent(group.value)}
                         </span>
                       </div>
@@ -375,7 +556,10 @@ export default function StatisticsSection({ title, subtitle, content }: Statisti
               </div>
 
               {/* Land distribution */}
-              <div className="flex h-full flex-col justify-between gap-5 rounded-[1.35rem] border border-white/10 bg-gradient-to-br from-white/[0.075] via-white/[0.04] to-white/[0.025] p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-md sm:flex-row sm:items-center sm:gap-6 sm:p-6 lg:flex-col lg:items-stretch lg:gap-5 xl:flex-row xl:items-center xl:gap-6">
+              <div
+                data-chart-card
+                className="flex h-full flex-col justify-between gap-5 rounded-[1.35rem] border border-white/10 bg-gradient-to-br from-white/[0.075] via-white/[0.04] to-white/[0.025] p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-md sm:flex-row sm:items-center sm:gap-6 sm:p-6 lg:flex-col lg:items-stretch lg:gap-5 xl:flex-row xl:items-center xl:gap-6"
+              >
                 <div className="min-w-0">
                   <h3 className="text-sm font-bold tracking-tight text-white sm:text-[15px]">
                     Distribusi Lahan &amp; Tata Wilayah
@@ -395,7 +579,10 @@ export default function StatisticsSection({ title, subtitle, content }: Statisti
                           />
                           <span>{item.label}</span>
                         </div>
-                        <div className="mt-1 font-heading text-lg font-black leading-none text-white">
+                        <div
+                          data-counter
+                          className="mt-1 font-heading text-lg font-black leading-none text-white tabular-nums"
+                        >
                           {formatPercent(item.value)}
                         </div>
                       </div>

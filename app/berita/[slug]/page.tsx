@@ -47,6 +47,7 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
         <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <Link
             href="/berita"
+            data-reveal="up"
             className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold text-slate-200 backdrop-blur-sm transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -55,14 +56,24 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
 
           <div className="mt-8 space-y-5">
             {post.category_name && (
-              <span className="inline-block rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-emerald-200">
+              <span
+                data-reveal="up"
+                className="inline-block rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-emerald-200"
+              >
                 {post.category_name}
               </span>
             )}
-            <h1 className="font-heading text-3xl font-black leading-tight tracking-tight text-white sm:text-5xl">
+            <h1
+              data-heading-reveal
+              className="font-heading text-3xl font-black leading-tight tracking-tight text-white sm:text-5xl"
+            >
               {post.title}
             </h1>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-300">
+            <div
+              data-reveal="up"
+              data-reveal-delay="0.14"
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-300"
+            >
               <span className="flex items-center gap-1.5">
                 <Calendar className="h-4 w-4 text-emerald-400" />
                 <span>
@@ -87,7 +98,10 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
       <div className="relative mx-auto -mt-10 max-w-4xl px-4 sm:px-6 lg:px-8">
         {/* Featured Image */}
         {post.thumbnail_url ? (
-          <div className="relative h-[280px] w-full overflow-hidden rounded-[2rem] border-4 border-white bg-slate-100 shadow-card sm:h-[420px]">
+          <div
+            data-reveal="scale"
+            className="relative h-[280px] w-full overflow-hidden rounded-[2rem] border-4 border-white bg-slate-100 shadow-card sm:h-[420px]"
+          >
             <Image
               src={post.thumbnail_url}
               alt={post.title}
@@ -98,7 +112,10 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
             />
           </div>
         ) : (
-          <div className="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-[2rem] border-4 border-white bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 shadow-card">
+          <div
+            data-reveal="scale"
+            className="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-[2rem] border-4 border-white bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 shadow-card"
+          >
             <div className="absolute inset-0 bg-soft-grid opacity-40" />
             <Newspaper className="relative h-16 w-16 text-emerald-300/30" />
           </div>
@@ -106,6 +123,8 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
 
         {/* Content Body */}
         <article
+          data-reveal="up"
+          data-reveal-delay="0.08"
           className="prose-desa mt-8 rounded-[2rem] border border-slate-200/70 bg-white p-6 text-base leading-relaxed text-slate-700 shadow-soft sm:p-10 sm:text-lg"
           dangerouslySetInnerHTML={{ __html: post.content }}
         />
@@ -113,10 +132,18 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
         {/* Extra Gallery Photos if available */}
         {post.gallery_urls && post.gallery_urls.length > 0 && (
           <div className="mt-10 space-y-5">
-            <h3 className="font-heading text-xl font-black text-slate-900">
+            <h3
+              data-heading-reveal
+              className="font-heading text-xl font-black text-slate-900"
+            >
               Dokumentasi Foto Tambahan
             </h3>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <div
+              data-stagger
+              data-stagger-y="18"
+              data-stagger-step="0.06"
+              className="grid grid-cols-2 gap-4 sm:grid-cols-3"
+            >
               {post.gallery_urls.map((imgUrl, i) => (
                 <div
                   key={i}
@@ -135,7 +162,10 @@ export default async function PostDetailPage({ params }: PostDetailPageProps) {
           </div>
         )}
 
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+        <div
+          data-reveal="up"
+          className="mt-10 flex flex-wrap items-center justify-center gap-4"
+        >
           {post.external_url && (
             <a
               href={post.external_url}

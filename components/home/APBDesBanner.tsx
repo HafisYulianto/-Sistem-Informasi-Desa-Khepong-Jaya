@@ -1,3 +1,6 @@
+'use client';
+
+import { useRef } from 'react';
 import Link from 'next/link';
 import {
   ArrowDownLeft,
@@ -7,6 +10,14 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { APBDesRecord } from '@/lib/types/database';
+import {
+  gsap,
+  useGsap,
+  MOTION_QUERY,
+  afterSplash,
+  makeContextSafe,
+  createCounterFromText,
+} from '@/lib/motion/gsap';
 
 interface APBDesBannerProps {
   records: APBDesRecord[];
@@ -118,6 +129,7 @@ function buildChartArcs(slices: AllocationSlice[], total: number): ChartArc[] {
 }
 
 export default function APBDesBanner({ records }: APBDesBannerProps) {
+  const bannerRef = useRef<HTMLDivElement>(null);
   const pendapatanRecords = records.filter((record) => record.category === 'pendapatan');
   const belanjaRecords = records.filter((record) => record.category === 'belanja');
 
@@ -181,27 +193,116 @@ export default function APBDesBanner({ records }: APBDesBannerProps) {
   const hasChartData = totalBelanjaAnggaran > 0 && slices.length > 0;
   const arcs = hasChartData ? buildChartArcs(slices, totalBelanjaAnggaran) : [];
 
+  useGsap(
+    () => {
+      const root = bannerRef.current;
+      if (!root) return;
+
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_QUERY, (_context, contextSafe) => {
+        const safe = makeContextSafe(contextSafe);
+        const restores: Array<() => void> = [];
+
+        const build = safe(() => {
+          const chartCard = root.querySelector<HTMLElement>('[data-apbdes-chart]');
+          if (!chartCard) return;
+
+          /* Busur donat digambar bertahap saat kartu chart terlihat */
+          const arcs = gsap.utils.toArray<SVGGeometryElement>('[data-donut-arc]', chartCard);
+          arcs.forEach((arc) => {
+            const length = arc.getTotalLength();
+            if (!length) return;
+            gsap.set(arc, { strokeDasharray: length, strokeDashoffset: length });
+          });
+          if (arcs.length) {
+            gsap.to(arcs, {
+              strokeDashoffset: 0,
+              duration: 1.25,
+              stagger: 0.14,
+              ease: 'power2.inOut',
+              scrollTrigger: { trigger: chartCard, start: 'top 82%', once: true },
+            });
+          }
+
+          /* Angka ringkasan anggaran count-up */
+          gsap.utils
+            .toArray<HTMLElement>('[data-counter]', chartCard)
+            .forEach((el) => {
+              const counter = createCounterFromText(el, {
+                trigger: chartCard,
+                start: 'top 80%',
+                duration: 1.5,
+                delay: 0.15,
+              });
+              if (counter) restores.push(counter.restore);
+            });
+
+          /* Progress realisasi */
+          const bar = chartCard.querySelector<HTMLElement>('[data-grow-bar]');
+          if (bar) {
+            gsap.set(bar, { scaleX: 0, transformOrigin: 'left center' });
+            gsap.to(bar, {
+              scaleX: 1,
+              duration: 1.25,
+              delay: 0.45,
+              ease: 'power3.out',
+              scrollTrigger: { trigger: chartCard, start: 'top 80%', once: true },
+            });
+          }
+
+          return () => {
+            restores.forEach((restore) => restore());
+          };
+        });
+
+        const stopWaiting = afterSplash(build);
+        return () => stopWaiting();
+      });
+    },
+    [],
+    bannerRef
+  );
+
   return (
-    <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 p-8 text-white shadow-card sm:p-12">
+    <div
+      ref={bannerRef}
+      className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 p-8 text-white shadow-card sm:p-12"
+    >
       <div className="pointer-events-none absolute inset-0 bg-soft-grid opacity-30" />
-      <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-emerald-400/20 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-accent/15 blur-3xl" />
+      <div
+        data-parallax="30"
+        className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-emerald-400/20 blur-3xl"
+      />
+      <div
+        data-parallax="-22"
+        className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-accent/15 blur-3xl"
+      />
 
       <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
         {/* Left: copy & CTA */}
         <div className="space-y-5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-emerald-200 backdrop-blur-sm">
+          <div
+            data-reveal="up"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-emerald-200 backdrop-blur-sm"
+          >
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Keterbukaan Anggaran Desa</span>
           </div>
-          <h2 className="font-heading text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl">
+          <h2
+            data-heading-reveal
+            className="font-heading text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl"
+          >
             Transparansi APBDes Tahun Anggaran 2026
           </h2>
-          <p className="max-w-xl text-base leading-relaxed text-emerald-100/80">
+          <p
+            data-reveal="up"
+            data-reveal-delay="0.12"
+            className="max-w-xl text-base leading-relaxed text-emerald-100/80"
+          >
             Rincian Pendapatan, Belanja Pembangunan, dan Pembiayaan APBDes Tahun Anggaran 2026
             dipublikasikan setelah dokumen resmi tersedia.
           </p>
-          <div className="pt-2">
+          <div data-reveal="up" data-reveal-delay="0.2" className="pt-2">
             <Link
               href="/apbdes"
               className="group inline-flex items-center gap-2.5 rounded-2xl bg-amber-400 px-6 py-3.5 text-sm font-extrabold text-slate-950 shadow-[0_18px_40px_-18px_rgba(251,191,36,0.7)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-amber-300"
@@ -213,7 +314,12 @@ export default function APBDesBanner({ records }: APBDesBannerProps) {
         </div>
 
         {/* Right: dark glassmorphism preview */}
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_24px_60px_-32px_rgba(2,6,23,0.8)] backdrop-blur-md sm:p-5">
+        <div
+          data-apbdes-chart
+          data-reveal="scale"
+          data-reveal-delay="0.1"
+          className="rounded-2xl border border-white/10 bg-white/5 p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_24px_60px_-32px_rgba(2,6,23,0.8)] backdrop-blur-md sm:p-5"
+        >
           <div className="mb-4 flex items-center justify-between gap-2">
             <span className="whitespace-nowrap text-[10px] font-extrabold uppercase tracking-[0.1em] text-emerald-100/70 sm:text-[11px] sm:tracking-[0.14em]">
               Ringkasan Alokasi 2026
@@ -257,6 +363,7 @@ export default function APBDesBanner({ records }: APBDesBannerProps) {
                       arc.fullCircle ? (
                         <circle
                           key={arc.key}
+                          data-donut-arc
                           cx={CHART_CENTER}
                           cy={CHART_CENTER}
                           r={CHART_RADIUS}
@@ -267,6 +374,7 @@ export default function APBDesBanner({ records }: APBDesBannerProps) {
                       ) : (
                         <path
                           key={arc.key}
+                          data-donut-arc
                           d={arc.d}
                           fill="none"
                           stroke={arc.color}
@@ -280,7 +388,10 @@ export default function APBDesBanner({ records }: APBDesBannerProps) {
                     <span className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-emerald-200/65">
                       Total APBDes
                     </span>
-                    <span className="mt-1 font-heading text-lg font-black leading-none text-white sm:text-xl">
+                    <span
+                      data-counter
+                      className="mt-1 font-heading text-lg font-black leading-none text-white tabular-nums sm:text-xl"
+                    >
                       {formatCompactRupiah(totalBelanjaAnggaran)}
                     </span>
                     <span className="mt-1 text-[9px] font-medium text-emerald-100/50">
@@ -290,7 +401,7 @@ export default function APBDesBanner({ records }: APBDesBannerProps) {
                 </div>
 
                 {/* Mini summary cards */}
-                <div className="space-y-2.5">
+                <div data-stagger data-stagger-y="18" data-stagger-step="0.09" className="space-y-2.5">
                   <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-3">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-300/20">
                       <ArrowDownLeft className="h-4 w-4" />
@@ -300,7 +411,8 @@ export default function APBDesBanner({ records }: APBDesBannerProps) {
                         Pendapatan Desa
                       </p>
                       <p
-                        className="mt-0.5 truncate font-heading text-sm font-black text-white sm:text-base"
+                        data-counter
+                        className="mt-0.5 truncate font-heading text-sm font-black text-white tabular-nums sm:text-base"
                         title={`Rp ${totalPendapatanAnggaran.toLocaleString('id-ID')}`}
                       >
                         {formatCompactRupiah(totalPendapatanAnggaran)}
@@ -317,7 +429,8 @@ export default function APBDesBanner({ records }: APBDesBannerProps) {
                         Belanja Pembangunan
                       </p>
                       <p
-                        className="mt-0.5 truncate font-heading text-sm font-black text-white sm:text-base"
+                        data-counter
+                        className="mt-0.5 truncate font-heading text-sm font-black text-white tabular-nums sm:text-base"
                         title={`Rp ${pembangunanAnggaran.toLocaleString('id-ID')}`}
                       >
                         {formatCompactRupiah(pembangunanAnggaran)}
@@ -334,14 +447,18 @@ export default function APBDesBanner({ records }: APBDesBannerProps) {
                         <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-100/60">
                           Realisasi Anggaran
                         </p>
-                        <p className="mt-0.5 truncate font-heading text-sm font-black text-white sm:text-base">
+                        <p
+                          data-counter
+                          className="mt-0.5 truncate font-heading text-sm font-black text-white tabular-nums sm:text-base"
+                        >
                           {realisasiPercent}%
                         </p>
                       </div>
                     </div>
                     <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-lime-300 to-amber-400 transition-all duration-700"
+                        data-grow-bar
+                        className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-lime-300 to-amber-400"
                         style={{ width: `${realisasiRatio}%` }}
                       />
                     </div>
@@ -350,7 +467,11 @@ export default function APBDesBanner({ records }: APBDesBannerProps) {
               </div>
 
               {/* Legend */}
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-3">
+              <div
+                data-reveal="fade"
+                data-reveal-delay="0.35"
+                className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-3"
+              >
                 {slices.map((slice) => (
                   <div key={slice.key} className="flex items-center gap-1.5">
                     <span

@@ -21,6 +21,20 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-fadeIn,
+  .animate-slowZoom,
+  .animate-splashPop,
+  .animate-splashRing,
+  .animate-splashProgress {
+    animation: none !important;
+  }
+}
+
 body {
   color: var(--foreground);
   background: var(--background);
@@ -53,6 +67,23 @@ body {
 .bg-dots {
   background-image: radial-gradient(rgba(21, 128, 61, 0.16) 1.2px, transparent 1.2px);
   background-size: 22px 22px;
+}
+
+/* Scroll motion (GSAP) — elemen disembunyikan hanya saat JS aktif & motion diizinkan,
+   sehingga konten tetap terlihat jika JS gagal atau pengguna memilih reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html.motion-ready [data-reveal]:not([data-revealed]),
+  html.motion-ready [data-heading-reveal]:not([data-revealed]),
+  html.motion-ready [data-stagger] > *:not([data-revealed]) {
+    opacity: 0;
+    /* Cegah transisi CSS (mis. transition-all pada kartu) mengganggu tween GSAP */
+    transition: none !important;
+  }
+}
+
+.motion-word {
+  display: inline-block;
+  will-change: transform, opacity;
 }
 
 /* Animations */

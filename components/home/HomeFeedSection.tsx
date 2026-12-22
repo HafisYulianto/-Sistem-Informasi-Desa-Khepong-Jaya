@@ -38,16 +38,24 @@ export default function HomeFeedSection({ posts, umkm, apbdes }: HomeFeedSection
         <div>
           <div className="mb-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div className="max-w-xl">
-              <span className="inline-flex items-center gap-2 rounded-full bg-primary-light px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary">
+              <span
+                data-reveal="up"
+                className="inline-flex items-center gap-2 rounded-full bg-primary-light px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary"
+              >
                 <Newspaper className="h-3.5 w-3.5" />
                 <span>Kabar Terkini</span>
               </span>
-              <h2 className="mt-4 font-heading text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
+              <h2
+                data-heading-reveal
+                className="mt-4 font-heading text-3xl font-black tracking-tight text-slate-900 sm:text-4xl"
+              >
                 Berita &amp; Informasi Desa
               </h2>
             </div>
             <Link
               href="/berita"
+              data-reveal="up"
+              data-reveal-delay="0.12"
               className="group inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:text-primary hover:shadow-md"
             >
               <span>Lihat Semua Berita</span>
@@ -56,11 +64,14 @@ export default function HomeFeedSection({ posts, umkm, apbdes }: HomeFeedSection
           </div>
 
           {posts.length === 0 ? (
-            <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+            <div
+              data-reveal="up"
+              className="rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500"
+            >
               Belum ada berita yang dipublikasikan.
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-7 md:grid-cols-3">
+            <div data-stagger className="grid grid-cols-1 gap-7 md:grid-cols-3">
               {posts.slice(0, 3).map((post) => {
                 const isExternal = Boolean(post.external_url);
                 const href = post.external_url || `/berita/${post.slug}`;
@@ -157,16 +168,24 @@ export default function HomeFeedSection({ posts, umkm, apbdes }: HomeFeedSection
         <div>
           <div className="mb-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div className="max-w-xl">
-              <span className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-amber-800">
+              <span
+                data-reveal="up"
+                className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-amber-800"
+              >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>Produk Lokal Unggulan</span>
               </span>
-              <h2 className="mt-4 font-heading text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
+              <h2
+                data-heading-reveal
+                className="mt-4 font-heading text-3xl font-black tracking-tight text-slate-900 sm:text-4xl"
+              >
                 Potensi &amp; UMKM Warga Desa
               </h2>
             </div>
             <Link
               href="/umkm"
+              data-reveal="up"
+              data-reveal-delay="0.12"
               className="group inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:text-primary hover:shadow-md"
             >
               <span>Jelajahi Katalog UMKM</span>
@@ -175,11 +194,14 @@ export default function HomeFeedSection({ posts, umkm, apbdes }: HomeFeedSection
           </div>
 
           {umkm.length === 0 ? (
-            <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+            <div
+              data-reveal="up"
+              className="rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500"
+            >
               Belum ada produk UMKM yang dipublikasikan.
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+            <div data-stagger className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
               {umkm.slice(0, 3).map((item) => (
                 <div
                   key={item.id}
