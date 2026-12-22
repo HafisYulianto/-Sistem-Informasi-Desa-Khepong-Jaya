@@ -186,6 +186,6 @@ export interface PublicComplaint {
 export interface UserProfile {
   id: string;
   full_name: string;
-  role: 'super_admin' | 'editor';
+  role: 'super_admin' | 'editor' | null;
   avatar_url?: string;
 }

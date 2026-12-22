@@ -1,86 +1,43 @@
-/**
- * SETUP SUPER ADMIN — Jalankan sekali saja!
- * Pastikan variabel environment sudah diset (jangan hardcode secret/password di sini).
- * Contoh PowerShell:
- *   $env:NEXT_PUBLIC_SUPABASE_URL="https://<project>.supabase.co"
- *   $env:SUPABASE_SERVICE_ROLE_KEY="<service-role-key>"
- *   $env:ADMIN_EMAIL="admin@desa.id"
- *   $env:ADMIN_PASSWORD="<password-kuat>"
- *   $env:ADMIN_NAME="Admin Desa"
- *   node scripts/setup-admin.mjs
- */
-
+import { pathToFileURL } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 
-const SUPABASE_URL     = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+// Standalone Node operation. The database assigns no CMS role to the Auth account.
+export async function createOperatorAccount(env, fetchImpl = globalThis.fetch) {
+  const { SUPABASE_URL, SUPABASE_SECRET_KEY, ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME } = env;
+  const url = URL.canParse(SUPABASE_URL ?? '') ? new URL(SUPABASE_URL) : null;
+  if (url?.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/') {
+    throw new Error('Set SUPABASE_URL to the HTTPS project origin.');
+  }
+  if (!/^sb_secret_[A-Za-z0-9_-]+$/.test(SUPABASE_SECRET_KEY ?? '') || !ADMIN_EMAIL || !ADMIN_PASSWORD) {
+    throw new Error('Set SUPABASE_SECRET_KEY, ADMIN_EMAIL and ADMIN_PASSWORD in the private Node environment.');
+  }
 
-// Data admin yang akan dibuat
-const ADMIN_EMAIL    = process.env.ADMIN_EMAIL;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
-const ADMIN_NAME     = process.env.ADMIN_NAME || 'Admin Desa';
-const ADMIN_ROLE     = process.env.ADMIN_ROLE || 'super_admin';
+  const supabase = createClient(url.origin, SUPABASE_SECRET_KEY, {
+    auth: { autoRefreshToken: false, persistSession: false },
+    global: { fetch: fetchImpl },
+  });
 
-if (!SUPABASE_URL || !SERVICE_ROLE_KEY || !ADMIN_EMAIL || !ADMIN_PASSWORD) {
-  console.error('❌ Env wajib belum lengkap: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_EMAIL, ADMIN_PASSWORD');
-  process.exit(1);
+  const { error } = await supabase.auth.admin.createUser({
+    email: ADMIN_EMAIL,
+    password: ADMIN_PASSWORD,
+    email_confirm: true,
+    user_metadata: { full_name: ADMIN_NAME?.trim() || 'Operator Desa' },
+  });
+
+  if (error) throw new Error('Auth account creation failed.');
 }
 
-// ----------------------------------------------------------------
-const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
-  auth: { autoRefreshToken: false, persistSession: false },
-});
-
-async function main() {
-  console.log('🚀 Membuat akun Super Admin...\n');
-
-  // 1. Buat user di Supabase Auth
-  const { data: authData, error: authError } =
-    await supabase.auth.admin.createUser({
-      email:            ADMIN_EMAIL,
-      password:         ADMIN_PASSWORD,
-      email_confirm:    true,          // langsung terverifikasi
-      user_metadata:    { full_name: ADMIN_NAME, role: ADMIN_ROLE },
-    });
-
-  if (authError) {
-    if (authError.message.includes('already been registered')) {
-      console.log('ℹ️  User sudah ada — lanjut update role...');
-      // Ambil user yang sudah ada
-      const { data: listData } = await supabase.auth.admin.listUsers();
-      const existing = listData?.users?.find(u => u.email === ADMIN_EMAIL);
-      if (existing) authData.user = existing;
-    } else {
-      console.error('❌ Gagal buat auth user:', authError.message);
-      process.exit(1);
-    }
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.argv[2] !== '--m1-verified') {
+    console.error('Confirm that M1 is active and the operator email is approved before using --m1-verified.');
+    process.exitCode = 1;
   } else {
-    console.log('✅ Auth user berhasil dibuat');
-    console.log('   UUID:', authData.user.id);
+    try {
+      await createOperatorAccount(process.env);
+      console.log('Auth account created. A verified administrator must assign any CMS role separately.');
+    } catch {
+      console.error('Auth setup failed. Check the private configuration and Supabase Auth logs.');
+      process.exitCode = 1;
+    }
   }
-
-  const userId = authData?.user?.id;
-  if (!userId) { console.error('❌ Tidak dapat UUID user'); process.exit(1); }
-
-  // 2. Upsert profile dengan role super_admin
-  const { error: profileError } = await supabase
-    .from('profiles')
-    .upsert({
-      id:        userId,
-      full_name: ADMIN_NAME,
-      role:      ADMIN_ROLE,
-    });
-
-  if (profileError) {
-    console.error('❌ Gagal set profile:', profileError.message);
-    process.exit(1);
-  }
-
-  console.log('\n✅ SELESAI! Super Admin berhasil dibuat:');
-  console.log('   📧 Email :', ADMIN_EMAIL);
-  console.log('   👤 Nama  :', ADMIN_NAME);
-  console.log('   🔑 Role  :', ADMIN_ROLE);
-  console.log('\n👉 Sekarang login di: http://localhost:3001/login');
 }
-
-main();

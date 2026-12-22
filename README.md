@@ -56,9 +56,8 @@ Seluruh elemen website—mulai dari identitas desa, warna tema CSS, susunan menu
 * Fitur pemesanan langsung ke **WhatsApp resmi pemilik usaha** lengkap dengan format pesan otomatis.
 
 ### 6. 📢 Layanan Aspirasi & Pengaduan Warga
-* Formulir pelaporan fasilitas umum dengan lampiran foto bukti.
-* **Client-Side WebP Compression**: Foto otomatis dikompresi di browser (<800 KB) sebelum dikirim ke Supabase Storage.
-* Pelacakan status (*Menunggu Verifikasi*, *Sedang Diproses*, *Selesai*) disertai tanggapan resmi pemerintah desa.
+* Formulir pelaporan privat. Petugas dengan role `super_admin` mengelola status dan tanggapan.
+* Daftar publik dan lampiran foto menunggu persetujuan kontrak publikasi dan penyimpanan privat.
 
 ---
 
@@ -133,10 +132,8 @@ npm install
 ```
 
 ### 3. Setup Database Supabase
-1. Masuk ke dashboard proyek Anda di [supabase.com](https://supabase.com).
-2. Buka menu **SQL Editor**.
-3. Salin seluruh isi berkas `supabase/schema.sql` pada repositori ini, lalu klik **Run**.
-4. Database akan otomatis membuat semua tabel, RLS policies, storage bucket `desa-media`, dan data awal desa.
+Untuk proyek kosong, jalankan `supabase/schema.sql` lalu migration M1 sebelum membuka akses aplikasi.
+Untuk database yang sudah ada, ikuti [runbook keamanan M1](docs/m1-security-rollout.md).
 
 ### 4. Konfigurasi Environment Variables
 Salin file template `.env.example` menjadi `.env.local`:
@@ -146,10 +143,12 @@ cp .env.example .env.local
 Lalu isi sesuai konfigurasi proyek Supabase Anda:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://<your-project>.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=<your-anon-key>
-SUPABASE_SERVICE_ROLE_KEY=<your-service-role-key>
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<your-publishable-key>
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
+
+Jalankan `node --env-file=.env.local scripts/check-supabase-connection.mjs` untuk menguji baca publik.
+Operasi Auth administratif memakai proses Node terpisah. Ikuti [runbook migrasi key dan provisioning](docs/m1-security-rollout.md#kredensial).
 
 ### 5. Jalankan Server Pengembangan
 ```bash

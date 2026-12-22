@@ -1,27 +1,21 @@
 import { createClient } from '@/lib/supabase/server';
+import { requireSuperAdminPage } from '@/lib/auth/authorization';
 import ComplaintManager from '@/components/admin/ComplaintManager';
-import { PublicComplaint } from '@/lib/types/database';
 
 export const metadata = {
   title: 'Kelola Pengaduan Warga | Admin',
 };
 
 export default async function AdminPengaduanPage() {
-  let complaints: PublicComplaint[] = [];
+  await requireSuperAdminPage();
 
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase
-      .from('public_complaints')
-      .select('*')
-      .order('created_at', { ascending: false });
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('public_complaints')
+    .select('id, citizen_name, citizen_nik, citizen_phone, title, description, status, official_response')
+    .order('created_at', { ascending: false });
 
-    if (data && data.length > 0) {
-      complaints = data;
-    }
-  } catch {
-    // Fallback
-  }
+  if (error) throw new Error('Daftar pengaduan tidak dapat dimuat.');
 
-  return <ComplaintManager initialComplaints={complaints} />;
+  return <ComplaintManager initialComplaints={data ?? []} />;
 }

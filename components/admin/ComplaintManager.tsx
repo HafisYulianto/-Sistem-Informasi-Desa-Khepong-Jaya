@@ -6,19 +6,23 @@ import { CheckCircle2, Clock, AlertTriangle, Send, MessageSquare } from 'lucide-
 import { updateComplaintStatus } from '@/lib/actions/mutations';
 import { PublicComplaint } from '@/lib/types/database';
 
+type AdminComplaint = Pick<PublicComplaint,
+  'id' | 'citizen_name' | 'citizen_nik' | 'citizen_phone' | 'title' | 'description' | 'status' | 'official_response'
+>;
+
 interface ComplaintManagerProps {
-  initialComplaints: PublicComplaint[];
+  initialComplaints: AdminComplaint[];
 }
 
 export default function ComplaintManager({ initialComplaints }: ComplaintManagerProps) {
-  const [complaints, setComplaints] = useState<PublicComplaint[]>(initialComplaints);
-  const [selectedItem, setSelectedItem] = useState<PublicComplaint | null>(null);
+  const [complaints, setComplaints] = useState<AdminComplaint[]>(initialComplaints);
+  const [selectedItem, setSelectedItem] = useState<AdminComplaint | null>(null);
   const [status, setStatus] = useState<'menunggu' | 'diproses' | 'selesai'>('diproses');
   const [officialResponse, setOfficialResponse] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
-  const startResponse = (item: PublicComplaint) => {
+  const startResponse = (item: AdminComplaint) => {
     setSelectedItem(item);
     setStatus(item.status);
     setOfficialResponse(item.official_response || '');
@@ -31,7 +35,7 @@ export default function ComplaintManager({ initialComplaints }: ComplaintManager
 
     const res = await updateComplaintStatus(selectedItem.id, status, officialResponse);
     if (res.success) {
-      setStatusMsg('Status pengaduan dan tanggapan resmi berhasil diperbarui dan live di web!');
+      setStatusMsg('Status pengaduan dan tanggapan resmi berhasil disimpan.');
       const idx = complaints.findIndex((c) => c.id === selectedItem.id);
       if (idx >= 0) {
         const copy = [...complaints];
@@ -56,7 +60,7 @@ export default function ComplaintManager({ initialComplaints }: ComplaintManager
           Manajemen Aspirasi & Pengaduan Warga
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-          Tinjau laporan warga desa, verifikasi bukti foto, ubah status proses, dan tuliskan tanggapan resmi pemerintah desa.
+          Tinjau laporan warga, ubah status proses, dan simpan tanggapan resmi pemerintah desa.
         </p>
       </div>
 

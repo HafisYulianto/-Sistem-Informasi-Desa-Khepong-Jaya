@@ -71,27 +71,33 @@ export async function deletePage(id: string, slug: string) {
 export async function submitComplaint(formData: {
   citizen_name: string;
   citizen_nik?: string;
-  citizen_phone?: string;
-  citizen_email?: string;
+  citizen_phone: string;
   title: string;
   description: string;
-  photo_proof_url?: string;
 }) {
   try {
     const supabase = await createClient();
-    const { error } = await supabase.from('public_complaints').insert({
-      ...formData,
-      status: 'menunggu',
-      is_public: true,
+    const { error } = await supabase.rpc('submit_citizen_complaint', {
+      p_name: formData.citizen_name,
+      p_nik: formData.citizen_nik || null,
+      p_phone: formData.citizen_phone,
+      p_title: formData.title,
+      p_description: formData.description,
     });
 
-    if (error) return { success: false, error: error.message };
+    if (error) {
+      return {
+        success: false,
+        error: error.code === '22023'
+          ? 'Periksa kembali nama, NIK, nomor telepon, judul, dan isi laporan.'
+          : 'Laporan belum dapat dikirim. Silakan coba kembali.',
+      };
+    }
 
-    revalidatePath('/pengaduan');
     revalidatePath('/admin/pengaduan');
     return { success: true };
-  } catch (err: any) {
-    return { success: false, error: err.message };
+  } catch {
+    return { success: false, error: 'Laporan belum dapat dikirim. Silakan coba kembali.' };
   }
 }
 
@@ -114,7 +120,6 @@ export async function updateComplaintStatus(
 
     if (error) return { success: false, error: error.message };
 
-    revalidatePath('/pengaduan');
     revalidatePath('/admin/pengaduan');
     return { success: true };
   } catch (err: any) {

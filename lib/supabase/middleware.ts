@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import { ADMIN_DEMO_COOKIE, ADMIN_DEMO_COOKIE_VALUE } from '@/lib/auth/demo-session';
+import { ADMIN_DEMO_COOKIE, ADMIN_DEMO_COOKIE_VALUE, isDemoAuthMode } from '@/lib/auth/demo-session';
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -8,13 +8,28 @@ export async function updateSession(request: NextRequest) {
   });
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '';
 
-  // If using placeholder credentials, allow demo browsing
   const isPlaceholder =
-    !url || !anonKey || url.includes('placeholder') || anonKey.includes('placeholder');
+    !url || !publishableKey || url.includes('placeholder') || publishableKey.includes('placeholder');
+  const pathname = request.nextUrl.pathname;
+  const isAdminPath = pathname === '/admin' || pathname.startsWith('/admin/');
 
-  const supabase = createServerClient(url, anonKey, {
+  const redirectToLogin = () => {
+    const destination = request.nextUrl.clone();
+    destination.pathname = '/login';
+    destination.searchParams.set('redirect', pathname);
+    return NextResponse.redirect(destination);
+  };
+
+  if (isPlaceholder) {
+    if (!isAdminPath) return supabaseResponse;
+    return isDemoAuthMode() && request.cookies.get(ADMIN_DEMO_COOKIE)?.value === ADMIN_DEMO_COOKIE_VALUE
+      ? supabaseResponse
+      : redirectToLogin();
+  }
+
+  const supabase = createServerClient(url, publishableKey, {
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -34,28 +49,18 @@ export async function updateSession(request: NextRequest) {
     db: { retry: false },
   });
 
-  // Admin Route Protection
-  const pathname = request.nextUrl.pathname;
-  if (pathname.startsWith('/admin')) {
-    let isAuthorized = false;
+  if (isAdminPath) {
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) return redirectToLogin();
 
-    if (isPlaceholder) {
-      // Mode demo: tetap wajib melewati halaman login terlebih dahulu.
-      isAuthorized =
-        request.cookies.get(ADMIN_DEMO_COOKIE)?.value === ADMIN_DEMO_COOKIE_VALUE;
-    } else {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      isAuthorized = Boolean(user);
-    }
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .in('role', ['editor', 'super_admin'])
+      .maybeSingle();
 
-    if (!isAuthorized) {
-      const url = request.nextUrl.clone();
-      url.pathname = '/login';
-      url.searchParams.set('redirect', pathname);
-      return NextResponse.redirect(url);
-    }
+    if (profileError || !profile) return redirectToLogin();
   }
 
   return supabaseResponse;
