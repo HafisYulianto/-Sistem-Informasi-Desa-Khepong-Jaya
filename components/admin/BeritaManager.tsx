@@ -65,7 +65,7 @@ export default function BeritaManager({ initialPosts }: BeritaManagerProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-4">
+      <div data-admin-header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-4">
         <div>
           <h1 className="text-2xl font-black text-slate-800 tracking-tight">
             Manajemen Berita & Pengumuman
@@ -75,8 +75,9 @@ export default function BeritaManager({ initialPosts }: BeritaManagerProps) {
           </p>
         </div>
         <button
+          data-admin-cta
           onClick={startNewPost}
-          className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl text-xs font-bold shadow-md transition-all flex items-center space-x-1.5"
+          className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl text-xs font-bold shadow-md transition-colors flex items-center space-x-1.5"
         >
           <Plus className="w-4 h-4" />
           <span>Tulis Berita Baru</span>
@@ -84,7 +85,7 @@ export default function BeritaManager({ initialPosts }: BeritaManagerProps) {
       </div>
 
       {statusMsg && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-2">
+        <div data-admin-alert className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-2">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
           <span>{statusMsg}</span>
         </div>
@@ -92,7 +93,7 @@ export default function BeritaManager({ initialPosts }: BeritaManagerProps) {
 
       {/* Post Editor */}
       {editingPost && (
-        <div className="bg-white rounded-3xl border border-slate-300 shadow-xl p-6 sm:p-8 space-y-4 animate-fadeIn">
+        <div data-admin-editor className="bg-white rounded-3xl border border-slate-300 shadow-xl p-6 sm:p-8 space-y-4">
           <div className="flex justify-between items-center pb-3 border-b border-slate-200">
             <h2 className="text-lg font-black text-slate-800">
               Formulir Berita: {editingPost.title}
@@ -160,6 +161,7 @@ export default function BeritaManager({ initialPosts }: BeritaManagerProps) {
 
           <div className="flex items-center space-x-3 pt-3">
             <button
+              data-admin-cta
               onClick={handleSave}
               disabled={isSaving}
               className="px-6 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-xs shadow-md"
@@ -178,7 +180,7 @@ export default function BeritaManager({ initialPosts }: BeritaManagerProps) {
 
       {/* Posts Table */}
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div className="divide-y divide-slate-100">
+        <div data-admin-stagger className="divide-y divide-slate-100">
           {posts.map((post) => (
             <div key={post.id} className="p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:bg-slate-50/60 transition-colors">
               <div className="flex items-center space-x-4">
@@ -204,6 +206,7 @@ export default function BeritaManager({ initialPosts }: BeritaManagerProps) {
 
               <div className="flex items-center space-x-2">
                 <button
+                  data-admin-cta
                   onClick={() => setEditingPost(post)}
                   className="px-3 py-1.5 bg-primary-light text-primary hover:bg-primary/20 rounded-lg text-xs font-bold flex items-center space-x-1"
                 >

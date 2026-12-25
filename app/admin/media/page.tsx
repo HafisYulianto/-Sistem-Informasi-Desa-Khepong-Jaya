@@ -83,8 +83,25 @@ export default function AdminMediaPage() {
     }
   };
 
-  const copyToClipboard = (url: string) => {
-    navigator.clipboard.writeText(url);
+  const copyToClipboard = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // Fallback bila Clipboard API ditolak browser (mis. tab tidak fokus).
+      const textarea = document.createElement('textarea');
+      textarea.value = url;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch {
+        // Abaikan, URL tetap ditampilkan sebagai konfirmasi.
+      }
+      document.body.removeChild(textarea);
+    }
     setCopiedUrl(url);
     setTimeout(() => setCopiedUrl(null), 2500);
   };
@@ -96,7 +113,7 @@ export default function AdminMediaPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-slate-200 pb-4">
+      <div data-admin-header className="border-b border-slate-200 pb-4">
         <h1 className="text-2xl font-black text-slate-800 tracking-tight">
           Supabase Media Library & Storage Manager
         </h1>
@@ -106,7 +123,7 @@ export default function AdminMediaPage() {
       </div>
 
       {/* Upload Box */}
-      <div className="bg-white rounded-3xl border-2 border-dashed border-primary/30 hover:border-primary p-8 text-center transition-all bg-emerald-50/20 relative">
+      <div data-admin-reveal className="bg-white rounded-3xl border-2 border-dashed border-primary/30 hover:border-primary p-8 text-center transition-colors bg-emerald-50/20 relative">
         <input
           type="file"
           accept="image/*"
@@ -128,17 +145,18 @@ export default function AdminMediaPage() {
       </div>
 
       {copiedUrl && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold rounded-2xl flex items-center space-x-2 animate-fadeIn">
+        <div data-admin-alert className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold rounded-2xl flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
           <span>URL Gambar berhasil disalin ke papan klip (clipboard)!</span>
         </div>
       )}
 
       {/* Files Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div data-admin-stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {files.map((file, i) => (
           <div
             key={i}
+            data-admin-card
             className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 space-y-3 flex flex-col justify-between"
           >
             <div>
@@ -155,6 +173,7 @@ export default function AdminMediaPage() {
 
             <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
               <button
+                data-admin-cta
                 onClick={() => copyToClipboard(file.url)}
                 className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center space-x-1"
               >

@@ -62,7 +62,7 @@ export default function AparaturManager({ initialOfficials }: AparaturManagerPro
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-4">
+      <div data-admin-header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-4">
         <div>
           <h1 className="text-2xl font-black text-slate-800 tracking-tight">
             Manajemen Perangkat Desa & Struktur Organisasi
@@ -72,8 +72,9 @@ export default function AparaturManager({ initialOfficials }: AparaturManagerPro
           </p>
         </div>
         <button
+          data-admin-cta
           onClick={startNewItem}
-          className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl text-xs font-bold shadow-md transition-all flex items-center space-x-1.5"
+          className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl text-xs font-bold shadow-md transition-colors flex items-center space-x-1.5"
         >
           <Plus className="w-4 h-4" />
           <span>Tambah Perangkat Desa</span>
@@ -81,7 +82,7 @@ export default function AparaturManager({ initialOfficials }: AparaturManagerPro
       </div>
 
       {statusMsg && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-2">
+        <div data-admin-alert className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-2">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
           <span>{statusMsg}</span>
         </div>
@@ -89,7 +90,7 @@ export default function AparaturManager({ initialOfficials }: AparaturManagerPro
 
       {/* Editor Modal */}
       {editingItem && (
-        <div className="bg-white rounded-3xl border border-slate-300 shadow-xl p-6 sm:p-8 space-y-4 animate-fadeIn">
+        <div data-admin-editor className="bg-white rounded-3xl border border-slate-300 shadow-xl p-6 sm:p-8 space-y-4">
           <h2 className="text-lg font-black text-slate-800">
             Formulir Perangkat Desa
           </h2>
@@ -145,6 +146,7 @@ export default function AparaturManager({ initialOfficials }: AparaturManagerPro
 
           <div className="flex items-center space-x-3 pt-3">
             <button
+              data-admin-cta
               onClick={handleSave}
               disabled={isSaving}
               className="px-6 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-xs shadow-md"
@@ -162,9 +164,9 @@ export default function AparaturManager({ initialOfficials }: AparaturManagerPro
       )}
 
       {/* Grid of Officials */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div data-admin-stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {officials.map((officer) => (
-          <div key={officer.id} className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 text-center space-y-3 flex flex-col justify-between">
+          <div key={officer.id} data-admin-card className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 text-center space-y-3 flex flex-col justify-between">
             <div>
               <div className="relative w-28 h-36 mx-auto rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 mb-3">
                 {officer.photo_url ? (
@@ -184,6 +186,7 @@ export default function AparaturManager({ initialOfficials }: AparaturManagerPro
 
             <div className="pt-3 border-t border-slate-100 flex items-center justify-center space-x-2">
               <button
+                data-admin-cta
                 onClick={() => setEditingItem(officer)}
                 className="px-3 py-1 bg-primary-light text-primary hover:bg-primary/20 rounded-lg text-xs font-bold flex items-center space-x-1"
               >

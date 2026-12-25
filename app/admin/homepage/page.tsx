@@ -59,7 +59,7 @@ export default function AdminHomepageSectionPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-slate-200 pb-4">
+      <div data-admin-header className="border-b border-slate-200 pb-4">
         <h1 className="text-2xl font-black text-slate-800 tracking-tight">
           Homepage Builder (Seksi Beranda Utama)
         </h1>
@@ -69,14 +69,14 @@ export default function AdminHomepageSectionPage() {
       </div>
 
       {savedMsg && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-2">
+        <div data-admin-alert className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-2">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
           <span>Seksi beranda berhasil diperbarui dan revalidasi cache telah dijalankan!</span>
         </div>
       )}
 
       {/* Hero Banner Section Form */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-4">
+      <div data-admin-reveal className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-4">
         <h2 className="text-base font-extrabold text-slate-800">1. Hero Slider Utama</h2>
         <div className="space-y-3 text-xs">
           <div>
@@ -101,7 +101,7 @@ export default function AdminHomepageSectionPage() {
       </div>
 
       {/* Sambutan Kades Form */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-4">
+      <div data-admin-reveal className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-4">
         <h2 className="text-base font-extrabold text-slate-800">2. Sambutan Kepala Desa</h2>
         <div className="space-y-3 text-xs">
           <div>
@@ -126,9 +126,11 @@ export default function AdminHomepageSectionPage() {
       </div>
 
       <button
+        data-admin-reveal
+        data-admin-cta
         onClick={handleSave}
         disabled={isSaving}
-        className="px-6 py-3 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-xs shadow-md transition-all flex items-center space-x-2"
+        className="px-6 py-3 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-xs shadow-md transition-colors flex items-center space-x-2"
       >
         <Save className="w-4 h-4" />
         <span>{isSaving ? 'Menyimpan...' : 'Simpan Seluruh Seksi Beranda'}</span>

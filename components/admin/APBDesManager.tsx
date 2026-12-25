@@ -61,7 +61,7 @@ export default function APBDesManager({ initialRecords }: APBDesManagerProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-4">
+      <div data-admin-header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-4">
         <div>
           <h1 className="text-2xl font-black text-slate-800 tracking-tight">
             Manajemen Transparansi APBDes
@@ -71,8 +71,9 @@ export default function APBDesManager({ initialRecords }: APBDesManagerProps) {
           </p>
         </div>
         <button
+          data-admin-cta
           onClick={startNewItem}
-          className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl text-xs font-bold shadow-md transition-all flex items-center space-x-1.5"
+          className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl text-xs font-bold shadow-md transition-colors flex items-center space-x-1.5"
         >
           <Plus className="w-4 h-4" />
           <span>Tambah Pos APBDes</span>
@@ -80,7 +81,7 @@ export default function APBDesManager({ initialRecords }: APBDesManagerProps) {
       </div>
 
       {statusMsg && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-2">
+        <div data-admin-alert className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-2">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
           <span>{statusMsg}</span>
         </div>
@@ -88,7 +89,7 @@ export default function APBDesManager({ initialRecords }: APBDesManagerProps) {
 
       {/* Editor Modal */}
       {editingItem && (
-        <div className="bg-white rounded-3xl border border-slate-300 shadow-xl p-6 sm:p-8 space-y-4 animate-fadeIn">
+        <div data-admin-editor className="bg-white rounded-3xl border border-slate-300 shadow-xl p-6 sm:p-8 space-y-4">
           <h2 className="text-lg font-black text-slate-800">
             Formulir Pos Anggaran APBDes
           </h2>
@@ -164,6 +165,7 @@ export default function APBDesManager({ initialRecords }: APBDesManagerProps) {
 
           <div className="flex items-center space-x-3 pt-3">
             <button
+              data-admin-cta
               onClick={handleSave}
               disabled={isSaving}
               className="px-6 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-xs shadow-md"
@@ -192,7 +194,7 @@ export default function APBDesManager({ initialRecords }: APBDesManagerProps) {
               <th className="px-6 py-4 text-center">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody data-admin-stagger className="divide-y divide-slate-100">
             {records.map((r) => (
               <tr key={r.id} className="hover:bg-slate-50/70">
                 <td className="px-6 py-4">
