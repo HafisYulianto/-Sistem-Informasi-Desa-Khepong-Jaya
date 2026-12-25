@@ -123,7 +123,7 @@ export default function PageBuilderManager({ initialPages }: PageBuilderManagerP
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-4">
+      <div data-admin-header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-4">
         <div>
           <h1 className="text-2xl font-black text-slate-800 tracking-tight">
             Pembuat Halaman Dinamis (Page Builder)
@@ -133,8 +133,9 @@ export default function PageBuilderManager({ initialPages }: PageBuilderManagerP
           </p>
         </div>
         <button
+          data-admin-cta
           onClick={startNewPage}
-          className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl text-xs font-bold shadow-md transition-all flex items-center space-x-1.5"
+          className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl text-xs font-bold shadow-md transition-colors flex items-center space-x-1.5"
         >
           <Plus className="w-4 h-4" />
           <span>Buat Halaman Baru</span>
@@ -142,7 +143,7 @@ export default function PageBuilderManager({ initialPages }: PageBuilderManagerP
       </div>
 
       {statusMsg && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-2">
+        <div data-admin-alert className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
           <span>{statusMsg}</span>
         </div>
@@ -150,7 +151,7 @@ export default function PageBuilderManager({ initialPages }: PageBuilderManagerP
 
       {/* Editor Modal / Section */}
       {editingPage && (
-        <div className="bg-white rounded-3xl border border-slate-300 shadow-xl p-6 sm:p-8 space-y-6 animate-fadeIn">
+        <div data-admin-editor className="bg-white rounded-3xl border border-slate-300 shadow-xl p-6 sm:p-8 space-y-6">
           <div className="flex justify-between items-center pb-4 border-b border-slate-200">
             <h2 className="text-xl font-black text-slate-800">
               Editor Halaman: {editingPage.title}
@@ -231,7 +232,7 @@ export default function PageBuilderManager({ initialPages }: PageBuilderManagerP
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div data-admin-dynamic-list className="space-y-4">
               {editingPage.blocks.map((block, idx) => (
                 <div key={idx} className="p-4 bg-slate-50 border border-slate-200 rounded-2xl relative space-y-3">
                   <div className="flex justify-between items-center">
@@ -348,6 +349,7 @@ export default function PageBuilderManager({ initialPages }: PageBuilderManagerP
 
           <div className="flex items-center space-x-3 pt-4 border-t border-slate-200">
             <button
+              data-admin-cta
               onClick={handleSavePage}
               disabled={isSaving}
               className="px-6 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-xs shadow-md"
@@ -366,7 +368,7 @@ export default function PageBuilderManager({ initialPages }: PageBuilderManagerP
 
       {/* Pages List */}
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div className="divide-y divide-slate-100">
+        <div data-admin-stagger className="divide-y divide-slate-100">
           {pages.map((p) => (
             <div key={p.id} className="p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:bg-slate-50/60 transition-colors">
               <div>
@@ -395,6 +397,7 @@ export default function PageBuilderManager({ initialPages }: PageBuilderManagerP
                   <span>Lihat URL</span>
                 </a>
                 <button
+                  data-admin-cta
                   onClick={() => setEditingPage(p)}
                   className="px-3 py-1.5 bg-primary-light text-primary hover:bg-primary/20 rounded-lg text-xs font-bold flex items-center space-x-1"
                 >

@@ -51,7 +51,7 @@ export default function ComplaintManager({ initialComplaints }: ComplaintManager
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-slate-200 pb-4">
+      <div data-admin-header className="border-b border-slate-200 pb-4">
         <h1 className="text-2xl font-black text-slate-800 tracking-tight">
           Manajemen Aspirasi & Pengaduan Warga
         </h1>
@@ -61,7 +61,7 @@ export default function ComplaintManager({ initialComplaints }: ComplaintManager
       </div>
 
       {statusMsg && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-2">
+        <div data-admin-alert className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-2">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
           <span>{statusMsg}</span>
         </div>
@@ -69,7 +69,7 @@ export default function ComplaintManager({ initialComplaints }: ComplaintManager
 
       {/* Response Drawer / Section */}
       {selectedItem && (
-        <div className="bg-white rounded-3xl border border-slate-300 shadow-xl p-6 sm:p-8 space-y-4 animate-fadeIn">
+        <div data-admin-editor className="bg-white rounded-3xl border border-slate-300 shadow-xl p-6 sm:p-8 space-y-4">
           <div className="flex justify-between items-center pb-3 border-b border-slate-200">
             <h2 className="text-lg font-black text-slate-800">
               Tanggapi Laporan: {selectedItem.title}
@@ -115,6 +115,7 @@ export default function ComplaintManager({ initialComplaints }: ComplaintManager
 
           <div className="flex items-center space-x-3 pt-3">
             <button
+              data-admin-cta
               onClick={handleUpdate}
               disabled={isUpdating}
               className="px-6 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-xs shadow-md"
@@ -132,7 +133,7 @@ export default function ComplaintManager({ initialComplaints }: ComplaintManager
       )}
 
       {/* Complaints List */}
-      <div className="space-y-4">
+      <div data-admin-stagger className="space-y-4">
         {complaints.length === 0 && (
           <div className="bg-white rounded-3xl border border-slate-200 p-8 text-center text-sm text-slate-500">
             Belum ada pengaduan warga yang masuk.
@@ -149,6 +150,7 @@ export default function ComplaintManager({ initialComplaints }: ComplaintManager
           return (
             <div
               key={item.id}
+              data-admin-card
               className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-4"
             >
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
@@ -163,8 +165,9 @@ export default function ComplaintManager({ initialComplaints }: ComplaintManager
                 </div>
 
                 <button
+                  data-admin-cta
                   onClick={() => startResponse(item)}
-                  className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5"
+                  className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors flex items-center space-x-1.5"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
                   <span>Tanggapi Laporan</span>

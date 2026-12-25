@@ -58,7 +58,7 @@ export default function SettingsForm({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-4">
+      <div data-admin-header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-4">
         <div>
           <h1 className="text-2xl font-black text-slate-800 tracking-tight">
             Pengaturan Umum & Kustomisasi Tema
@@ -70,14 +70,14 @@ export default function SettingsForm({
       </div>
 
       {statusMessage && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold flex items-center space-x-2">
+        <div data-admin-alert className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold flex items-center space-x-2">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
           <span>{statusMessage}</span>
         </div>
       )}
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div data-admin-tabs className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
         {[
           { key: 'identity', label: 'Identitas & SEO Desa', icon: Globe },
           { key: 'theme', label: 'Warna Tema & Font (CSS)', icon: Palette },
@@ -89,7 +89,7 @@ export default function SettingsForm({
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key as any)}
-              className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+              className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
                 activeTab === tab.key
                   ? 'bg-primary text-white shadow-md'
                   : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
@@ -104,7 +104,7 @@ export default function SettingsForm({
 
       {/* TAB 1: IDENTITAS */}
       {activeTab === 'identity' && (
-        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-6">
+        <div data-admin-panel className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">Nama Desa</label>
@@ -172,9 +172,10 @@ export default function SettingsForm({
           </div>
 
           <button
+            data-admin-cta
             onClick={() => handleSave('identity', identity)}
             disabled={isSaving}
-            className="px-6 py-3 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-xs shadow-md transition-all flex items-center space-x-2"
+            className="px-6 py-3 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-xs shadow-md transition-colors flex items-center space-x-2"
           >
             <Save className="w-4 h-4" />
             <span>{isSaving ? 'Menyimpan...' : 'Simpan Identitas Desa'}</span>
@@ -184,7 +185,7 @@ export default function SettingsForm({
 
       {/* TAB 2: THEME CUSTOMIZER */}
       {activeTab === 'theme' && (
-        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-6">
+        <div data-admin-panel className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-2">Warna Utama (Primary Color)</label>
@@ -238,9 +239,10 @@ export default function SettingsForm({
           </div>
 
           <button
+            data-admin-cta
             onClick={() => handleSave('theme', theme)}
             disabled={isSaving}
-            className="px-6 py-3 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-xs shadow-md transition-all flex items-center space-x-2"
+            className="px-6 py-3 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-xs shadow-md transition-colors flex items-center space-x-2"
           >
             <Save className="w-4 h-4" />
             <span>{isSaving ? 'Menyimpan...' : 'Terapkan Tema Baru'}</span>
@@ -250,10 +252,11 @@ export default function SettingsForm({
 
       {/* TAB 3: NAVIGATION BUILDER */}
       {activeTab === 'navigation' && (
-        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-6">
+        <div data-admin-panel className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-6">
           <div className="flex justify-between items-center pb-2">
             <h3 className="font-extrabold text-slate-800 text-sm">Daftar Menu Navigasi Header</h3>
             <button
+              data-admin-cta
               onClick={addMenuItem}
               className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors"
             >
@@ -261,7 +264,7 @@ export default function SettingsForm({
             </button>
           </div>
 
-          <div className="space-y-3">
+          <div data-admin-dynamic-list className="space-y-3">
             {navigation.menus.map((menu, idx) => (
               <div
                 key={menu.id || idx}
@@ -300,9 +303,10 @@ export default function SettingsForm({
           </div>
 
           <button
+            data-admin-cta
             onClick={() => handleSave('navigation', navigation)}
             disabled={isSaving}
-            className="px-6 py-3 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-xs shadow-md transition-all flex items-center space-x-2"
+            className="px-6 py-3 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-xs shadow-md transition-colors flex items-center space-x-2"
           >
             <Save className="w-4 h-4" />
             <span>{isSaving ? 'Menyimpan...' : 'Simpan Struktur Menu'}</span>
@@ -312,7 +316,7 @@ export default function SettingsForm({
 
       {/* TAB 4: FOOTER & CONTACT */}
       {activeTab === 'footer' && (
-        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-6">
+        <div data-admin-panel className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-6">
           <div className="space-y-4 text-sm">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">Teks Deskripsi Footer</label>
@@ -364,9 +368,10 @@ export default function SettingsForm({
           </div>
 
           <button
+            data-admin-cta
             onClick={() => handleSave('footer', footer)}
             disabled={isSaving}
-            className="px-6 py-3 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-xs shadow-md transition-all flex items-center space-x-2"
+            className="px-6 py-3 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-xs shadow-md transition-colors flex items-center space-x-2"
           >
             <Save className="w-4 h-4" />
             <span>{isSaving ? 'Menyimpan...' : 'Simpan Konfigurasi Footer'}</span>

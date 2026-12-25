@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -22,11 +22,157 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { clearDemoAdminSession } from '@/lib/auth/demo-session';
+import { gsap, useGsap, MOTION_QUERY } from '@/lib/motion/gsap';
+import AdminPortalMotion from '@/components/admin/AdminPortalMotion';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const shellRef = useRef<HTMLDivElement>(null);
+
+  // Animasi masuk shell admin: header mobile, brand, item navigasi, dan aksi footer.
+  useGsap(
+    () => {
+      const root = shellRef.current;
+      if (!root) return;
+
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_QUERY, () => {
+        const brand = root.querySelector<HTMLElement>('[data-admin-brand]');
+        const mobileHeader = root.querySelector<HTMLElement>('[data-admin-mobile-header]');
+        const navItems = gsap.utils.toArray<HTMLElement>('[data-admin-nav-item]', root);
+        const footerItems = gsap.utils.toArray<HTMLElement>(
+          '[data-admin-sidebar-footer] > *',
+          root
+        );
+
+        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+        if (mobileHeader) {
+          tl.fromTo(
+            mobileHeader,
+            { y: -12, autoAlpha: 0 },
+            {
+              y: 0,
+              autoAlpha: 1,
+              duration: 0.45,
+              clearProps: 'transform,opacity,visibility',
+            },
+            0
+          );
+        }
+
+        if (brand) {
+          tl.fromTo(
+            brand,
+            { x: -16, autoAlpha: 0 },
+            {
+              x: 0,
+              autoAlpha: 1,
+              duration: 0.55,
+              clearProps: 'transform,opacity,visibility',
+            },
+            0.05
+          );
+        }
+
+        if (navItems.length) {
+          tl.fromTo(
+            navItems,
+            { x: -18, autoAlpha: 0 },
+            {
+              x: 0,
+              autoAlpha: 1,
+              duration: 0.46,
+              stagger: 0.045,
+              clearProps: 'transform,opacity,visibility',
+            },
+            0.14
+          );
+        }
+
+        if (footerItems.length) {
+          tl.fromTo(
+            footerItems,
+            { y: 12, autoAlpha: 0 },
+            {
+              y: 0,
+              autoAlpha: 1,
+              duration: 0.42,
+              stagger: 0.06,
+              clearProps: 'transform,opacity,visibility',
+            },
+            0.28
+          );
+        }
+      });
+    },
+    [],
+    shellRef
+  );
+
+  // Ikon menu aktif memberi pantulan halus setiap berpindah halaman admin.
+  useGsap(
+    () => {
+      const root = shellRef.current;
+      if (!root) return;
+
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_QUERY, () => {
+        const activeLink = root.querySelector<HTMLElement>(
+          '[data-admin-nav-item][data-active="true"]'
+        );
+        const activeIcon = activeLink?.querySelector<SVGElement>('svg');
+        if (!activeIcon) return;
+
+        gsap.fromTo(
+          activeIcon,
+          { rotate: -14, scale: 0.85 },
+          {
+            rotate: 0,
+            scale: 1,
+            duration: 0.48,
+            ease: 'back.out(2.2)',
+            clearProps: 'transform',
+          }
+        );
+      });
+    },
+    [pathname],
+    shellRef
+  );
+
+  // Saat drawer mobile dibuka, item menu muncul bertahap.
+  useGsap(
+    () => {
+      if (!mobileSidebarOpen) return;
+      const root = shellRef.current;
+      if (!root) return;
+
+      const mm = gsap.matchMedia();
+      mm.add(`(max-width: 1023px) and ${MOTION_QUERY}`, () => {
+        const navItems = gsap.utils.toArray<HTMLElement>('[data-admin-nav-item]', root);
+        if (!navItems.length) return;
+
+        gsap.fromTo(
+          navItems,
+          { x: -14, autoAlpha: 0 },
+          {
+            x: 0,
+            autoAlpha: 1,
+            duration: 0.34,
+            stagger: 0.035,
+            delay: 0.06,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity,visibility',
+          }
+        );
+      });
+    },
+    [mobileSidebarOpen],
+    shellRef
+  );
 
   const navItems = [
     { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
@@ -54,9 +200,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col lg:flex-row text-slate-800 font-sans">
+    <div
+      ref={shellRef}
+      className="min-h-screen bg-slate-100 flex flex-col lg:flex-row text-slate-800 font-sans"
+    >
       {/* Mobile Header */}
-      <div className="lg:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-40">
+      <div
+        data-admin-mobile-header
+        className="lg:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-40"
+      >
         <div className="flex items-center space-x-2">
           <ShieldCheck className="w-5 h-5 text-emerald-400" />
           <span className="font-bold text-sm">Admin Khepong Jaya</span>
@@ -78,7 +230,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="flex flex-col h-full">
           {/* Brand header */}
           <div className="p-6 border-b border-slate-800 flex items-center justify-between">
-            <div className="flex items-center space-x-3">
+            <div data-admin-brand className="flex items-center space-x-3">
               <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white font-bold text-base shadow">
                 KJ
               </div>
@@ -108,8 +260,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <Link
                   key={item.href}
                   href={item.href}
+                  data-admin-nav-item
+                  data-active={isActive ? 'true' : 'false'}
+                  aria-current={isActive ? 'page' : undefined}
                   onClick={() => setMobileSidebarOpen(false)}
-                  className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                  className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
                     isActive
                       ? 'bg-primary text-white shadow-md'
                       : 'hover:bg-slate-800/80 hover:text-white text-slate-400'
@@ -123,7 +278,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </nav>
 
           {/* User & Footer Actions */}
-          <div className="p-4 border-t border-slate-800 space-y-3">
+          <div data-admin-sidebar-footer className="p-4 border-t border-slate-800 space-y-3">
             <Link
               href="/"
               target="_blank"
@@ -146,7 +301,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {/* Main Content Area */}
       <main className="flex-1 min-w-0 p-4 sm:p-8 lg:p-10 overflow-y-auto">
-        <div className="max-w-7xl mx-auto space-y-8">{children}</div>
+        <AdminPortalMotion>{children}</AdminPortalMotion>
       </main>
     </div>
   );
