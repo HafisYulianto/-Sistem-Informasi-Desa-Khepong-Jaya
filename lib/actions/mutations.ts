@@ -120,8 +120,9 @@ export async function updateComplaintStatus(
 export async function savePost(post: any) {
   try {
     const supabase = await createClient();
+    const { category_name: _categoryName, external_url: _externalUrl, ...dbPost } = post;
     const { error } = await supabase.from('posts').upsert({
-      ...post,
+      ...dbPost,
       updated_at: new Date().toISOString(),
     });
 

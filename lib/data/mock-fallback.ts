@@ -428,7 +428,7 @@ export const fallbackPages: PageRecord[] = [
         type: 'split_content',
         title: 'Komitmen Pelayanan Prima',
         text: 'Pemerintah Desa Khepong Jaya senantiasa menempatkan kebutuhan warga sebagai prioritas utama. Seluruh proses perizinan, administrasi surat menyurat, dan alokasi dana bantuan diselenggarakan secara transparan tanpa pungutan liar.',
-        image_url: 'https://images.unsplash.com/photo-1577495508048-b635879837f1?w=800&auto=format&fit=crop&q=80',
+        image_url: '/images/hero-kantor-desa.jpg',
         image_position: 'right',
       },
     ],

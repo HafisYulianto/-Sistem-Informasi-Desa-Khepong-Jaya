@@ -23,7 +23,7 @@ export default function BeritaManager({ initialPosts }: BeritaManagerProps) {
       slug: `berita-desa-${Date.now().toString().slice(-4)}`,
       category_id: null,
       category_name: 'Pemerintahan',
-      thumbnail_url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&auto=format&fit=crop&q=80',
+      thumbnail_url: '/images/berita-mahasiswa-uti.jpg',
       content: '<p>Tuliskan isi berita resmi desa di sini...</p>',
       gallery_urls: [],
       status: 'published',

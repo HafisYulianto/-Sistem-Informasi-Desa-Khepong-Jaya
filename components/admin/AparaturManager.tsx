@@ -23,7 +23,7 @@ export default function AparaturManager({ initialOfficials }: AparaturManagerPro
       nip: '',
       position: 'Kepala Dusun I',
       period: '2021 - 2027',
-      photo_url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
+      photo_url: '',
       order_index: officials.length + 1,
       is_active: true,
       created_at: new Date().toISOString(),

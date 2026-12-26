@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, ArrowRight, Sparkles } from 'lucide-react';
+import { resolveHeroSlideImage } from '@/lib/utils/images';
 import {
   gsap,
   useGsap,
@@ -159,6 +160,7 @@ export default function HeroSlider({ slides }: HeroSliderProps) {
     >
       {slides.map((slide, index) => {
         const isActive = index === current;
+        const resolvedMedia = resolveHeroSlideImage(slide, index);
         return (
           <div
             key={index}
@@ -175,12 +177,12 @@ export default function HeroSlider({ slides }: HeroSliderProps) {
                 className="absolute inset-x-0 -top-[7%] h-[114%]"
               >
                 <Image
-                  src={slide.bg_image}
+                  src={resolvedMedia.bg_image}
                   alt={slide.title}
                   fill
                   priority={index === 0}
                   className={`object-cover ${isActive ? 'animate-slowZoom' : 'scale-105'}`}
-                  style={slide.bg_position ? { objectPosition: slide.bg_position } : undefined}
+                  style={resolvedMedia.bg_position ? { objectPosition: resolvedMedia.bg_position } : undefined}
                   sizes="100vw"
                 />
               </div>

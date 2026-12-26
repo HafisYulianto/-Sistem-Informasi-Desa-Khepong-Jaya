@@ -28,7 +28,8 @@ export default function AdminHomepageSectionPage() {
           {
             title: heroTitle,
             subtitle: heroSubtitle,
-            bg_image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600&auto=format&fit=crop&q=80',
+            bg_image: '/images/hero-gotong-royong.jpg',
+            bg_position: '50% 68%',
             cta_text: 'Layanan Pengaduan',
             cta_link: '/pengaduan',
           },

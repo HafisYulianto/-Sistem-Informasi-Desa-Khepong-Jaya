@@ -9,28 +9,46 @@ import { createClient } from '@/lib/supabase/client';
 export default function AdminMediaPage() {
   const [files, setFiles] = useState([
     {
-      name: 'banner-desa-utama.webp',
-      url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600&auto=format&fit=crop&q=80',
-      size: '240 KB',
-      created_at: '2026-11-18',
+      name: 'hero-gotong-royong.jpg',
+      url: '/images/hero-gotong-royong.jpg',
+      size: '658 KB',
+      created_at: '2026-12-22',
     },
     {
-      name: 'foto-kegiatan-1.webp',
-      url: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&auto=format&fit=crop&q=80',
-      size: '112 KB',
-      created_at: '2026-11-17',
+      name: 'hero-kantor-desa.jpg',
+      url: '/images/hero-kantor-desa.jpg',
+      size: '348 KB',
+      created_at: '2026-12-22',
     },
     {
-      name: 'foto-kegiatan-2.webp',
-      url: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&auto=format&fit=crop&q=80',
-      size: '95 KB',
-      created_at: '2026-11-16',
+      name: 'berita-mahasiswa-uti.jpg',
+      url: '/images/berita-mahasiswa-uti.jpg',
+      size: '908 KB',
+      created_at: '2026-12-22',
     },
     {
-      name: 'foto-kegiatan-3.webp',
-      url: 'https://images.unsplash.com/photo-1577495508048-b635879837f1?w=800&auto=format&fit=crop&q=80',
-      size: '185 KB',
-      created_at: '2026-11-15',
+      name: 'cilok-tamong-logo.jpg',
+      url: '/images/umkm/cilok-tamong-logo.jpg',
+      size: 'Lokal',
+      created_at: '2026-12-22',
+    },
+    {
+      name: 'kedai-uncu-seblak.jpg',
+      url: '/images/umkm/kedai-uncu-seblak.jpg',
+      size: 'Lokal',
+      created_at: '2026-12-22',
+    },
+    {
+      name: 'kios-pakan-burung-pak-rizki.jpg',
+      url: '/images/umkm/kios-pakan-burung-pak-rizki.jpg',
+      size: 'Lokal',
+      created_at: '2026-12-22',
+    },
+    {
+      name: 'lyla-jati-meubel.jpg',
+      url: '/images/umkm/lyla-jati-meubel.jpg',
+      size: 'Lokal',
+      created_at: '2026-12-22',
     },
   ]);
 

@@ -82,7 +82,7 @@ export default function PageBuilderManager({ initialPages }: PageBuilderManagerP
     } else if (type === 'image_banner') {
       newBlock = {
         type: 'image_banner',
-        image_url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&auto=format&fit=crop&q=80',
+        image_url: '/images/hero-gotong-royong.jpg',
         caption: 'Keterangan gambar',
       };
     } else if (type === 'split_content') {
@@ -90,7 +90,7 @@ export default function PageBuilderManager({ initialPages }: PageBuilderManagerP
         type: 'split_content',
         title: 'Judul Seksi Berdampingan',
         text: 'Penjelasan lengkap seksi...',
-        image_url: 'https://images.unsplash.com/photo-1577495508048-b635879837f1?w=800&auto=format&fit=crop&q=80',
+        image_url: '/images/hero-kantor-desa.jpg',
         image_position: 'right',
       };
     } else if (type === 'document_download') {
