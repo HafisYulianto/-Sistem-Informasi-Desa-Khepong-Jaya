@@ -99,6 +99,7 @@ CREATE TABLE IF NOT EXISTS public.posts (
     thumbnail_url TEXT,
     content TEXT NOT NULL,
     gallery_urls JSONB DEFAULT '[]'::jsonb,
+    external_url TEXT,
     status TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('draft', 'published')),
     published_at TIMESTAMPTZ DEFAULT NOW(),
     author_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
@@ -106,6 +107,8 @@ CREATE TABLE IF NOT EXISTS public.posts (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE public.posts ADD COLUMN IF NOT EXISTS external_url TEXT;
 
 -- 8. TRANSPARANSI ANGGARAN (APBDES)
 CREATE TABLE IF NOT EXISTS public.apbdes_records (
@@ -323,7 +326,7 @@ VALUES
                     { "id": "m2_3", "title": "Pemerintah Desa", "href": "/pemerintahan" }
                 ]
             },
-            { "id": "m3", "title": "Berita & Agenda", "href": "/berita", "order": 3 },
+            { "id": "m3", "title": "Berita & Pengumuman", "href": "/berita", "order": 3 },
             { "id": "m4", "title": "Transparansi APBDes", "href": "/apbdes", "order": 4 },
             { "id": "m5", "title": "Potensi & UMKM", "href": "/umkm", "order": 5 },
             { "id": "m6", "title": "Galeri", "href": "/galeri", "order": 6 },
@@ -381,7 +384,7 @@ VALUES
         "kades_name": "Dedek Aris Syahputra",
         "kades_position": "Kepala Desa Khepong Jaya",
         "kades_photo": "",
-        "greeting_text": "Assalamu’alaikum Warahmatullahi Wabarakatuh. Selamat datang di portal web resmi Desa Khepong Jaya. Website ini kami bangun sebagai jembatan komunikasi dan keterbukaan informasi publik antara pemerintah desa dengan seluruh elemen masyarakat desa, perantau, maupun khalayak umum. Mari kita bersama-sama mewujudkan Desa Khepong Jaya yang mandiri, berkeadilan, dan sejahtera."
+        "greeting_text": "Assalamu’alaikum Warahmatullahi Wabarakatuh. Selamat datang di portal web resmi Desa Khepong Jaya. Website ini kami bangun sebagai wujud keterbukaan informasi publik dan sarana memajukan potensi desa kita tercinta secara gotong royong."
     }'::jsonb,
     2,
     true
@@ -419,7 +422,7 @@ VALUES
             "type": "split_content",
             "title": "Komitmen Pelayanan Prima",
             "text": "Pemerintah Desa Khepong Jaya senantiasa menempatkan kebutuhan warga sebagai prioritas utama. Seluruh proses perizinan, administrasi surat menyurat, dan alokasi dana bantuan diselenggarakan secara transparan tanpa pungutan liar.",
-            "image_url": "https://images.unsplash.com/photo-1577495508048-b635879837f1?w=800&auto=format&fit=crop&q=80",
+            "image_url": "/images/hero-kantor-desa.jpg",
             "image_position": "right"
         }
     ]'::jsonb
@@ -440,7 +443,18 @@ VALUES
 -- D. PERANGKAT DESA
 INSERT INTO public.village_officials (name, nip, position, period, photo_url, order_index, is_active)
 VALUES
-('Dedek Aris Syahputra', NULL, 'Kepala Desa', 'PAW 2026', NULL, 1, true);
+('Dedek Aris Syahputra', NULL, 'Kepala Desa', 'PAW 2026', NULL, 1, true),
+('Ahmad Maulana, S.Kom.', '19840212 201001 1 003', 'Sekretaris Desa', NULL, NULL, 2, true),
+('Hendra Wijaya', NULL, 'Kaur Tata Usaha & Umum', NULL, NULL, 3, true),
+('Siti Rahmawati', NULL, 'Kaur Keuangan', NULL, NULL, 4, true),
+('Rian Saputra, S.E.', NULL, 'Kaur Perencanaan', NULL, NULL, 5, true),
+('Fitriani, S.IP', NULL, 'Kasi Pemerintahan', NULL, NULL, 6, true),
+('Bambang Susilo', NULL, 'Kasi Kesejahteraan', NULL, NULL, 7, true),
+('Dian Pratama, S.Sos', NULL, 'Kasi Pelayanan', NULL, NULL, 8, true),
+('Supardi', NULL, 'Kepala Dusun I', NULL, NULL, 9, true),
+('Joko Prasetyo', NULL, 'Kepala Dusun II', NULL, NULL, 10, true),
+('Syamsul Bahri', NULL, 'Kepala Dusun III', NULL, NULL, 11, true),
+('H. Mukhtar, S.Sos.', NULL, 'Ketua BPD', NULL, NULL, 12, true);
 
 -- E. KATEGORI & BERITA
 INSERT INTO public.categories (name, slug)
@@ -450,7 +464,7 @@ VALUES
 ('Kegiatan Warga', 'kegiatan-warga'),
 ('Pengumuman', 'pengumuman');
 
-INSERT INTO public.posts (title, slug, category_id, thumbnail_url, content, status, published_at, views_count)
+INSERT INTO public.posts (title, slug, category_id, thumbnail_url, content, external_url, status, published_at, views_count)
 VALUES
 (
     'Dedek Aris Syahputra Dilantik sebagai Kepala Desa Khepong Jaya',
@@ -458,6 +472,7 @@ VALUES
     (SELECT id FROM public.categories WHERE slug = 'pemerintahan' LIMIT 1),
     NULL,
     '<p>Dedek Aris Syahputra dilantik sebagai Kepala Desa Khepong Jaya oleh Bupati Pesawaran Nanda Indira Bastian pada Jumat, 13 Februari 2026 di Lamban Agung, bersama sembilan kepala desa hasil pengganti antar waktu (PAW) lainnya.</p><p>Sebelumnya, Dedek Aris Syahputra memenangi Pemilihan Kepala Desa PAW pada 4 Februari 2026 dengan 89 suara. Ia menggantikan Pj. Kepala Desa Sopri Edwin, S.E.</p>',
+    NULL,
     'published',
     '2026-02-14T09:00:00Z',
     0
@@ -468,6 +483,7 @@ VALUES
     (SELECT id FROM public.categories WHERE slug = 'kegiatan-warga' LIMIT 1),
     '/images/berita-mahasiswa-uti.jpg',
     '<p>Sebanyak 25 mahasiswa Universitas Teknokrat Indonesia melaksanakan Program Aksara Mahasiswa Berdampak 2026 di Desa Khepong Jaya. Mereka menerapkan teknologi Digital Smart Composter untuk mengolah sampah organik menjadi kompos serta mesin pencacah plastik dan pembuatan paving block.</p><p>Program ini menargetkan produksi 150 kg kompos dan 80 kg paving block per bulan melalui BUMDes desa bersama Karang Taruna. Kegiatan tersebut mendapat pendampingan langsung dari Kepala Desa Khepong Jaya.</p>',
+    'https://biz.kompas.com/read/2026/11/20/113607328/25-mahasiswa-uti-bantu-desa-khepong-jaya-olah-sampah-jadi-produk-bernilai',
     'published',
     '2026-11-20T09:00:00Z',
     0
@@ -478,6 +494,7 @@ VALUES
     (SELECT id FROM public.categories WHERE slug = 'pengumuman' LIMIT 1),
     NULL,
     '<p>Pemerintah Desa Khepong Jaya merealisasikan penyaluran Bantuan Langsung Tunai Dana Desa (BLT-DD) Tahap 1 Tahun 2025 kepada 10 Keluarga Penerima Manfaat (KPM) pada 28 Februari 2025.</p><p>Setiap KPM menerima bantuan sebesar Rp300.000 per bulan selama tiga bulan, dengan total Rp900.000 per KPM. Penyaluran tersebut direalisasikan oleh Pj. Kepala Desa Khepong Jaya, Nana Herlena, S.H., M.M.</p>',
+    NULL,
     'published',
     '2025-02-28T09:00:00Z',
     0

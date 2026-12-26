@@ -1,5 +1,8 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import {
   MapPin,
   Phone,
@@ -28,6 +31,13 @@ const quickLinks = [
 ];
 
 export default function Footer({ identity, footer }: FooterProps) {
+  const pathname = usePathname() || '/';
+  const hidePublicChrome = ['/login', '/admin'].some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
+
+  if (hidePublicChrome) return null;
+
   const hasSocial = Boolean(
     footer.social_media.facebook ||
       footer.social_media.instagram ||

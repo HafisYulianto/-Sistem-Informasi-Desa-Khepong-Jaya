@@ -26,6 +26,13 @@ import {
   fallbackGallery,
   fallbackPages,
 } from '@/lib/data/mock-fallback';
+import {
+  resolveHomepageSections,
+  resolvePageImages,
+  resolvePostImages,
+  resolveSiteIdentityImages,
+  resolveUMKMProductImages,
+} from '@/lib/utils/images';
 
 export async function getSiteSetting<T>(key: string, fallback: T): Promise<T> {
   try {
@@ -46,7 +53,8 @@ export async function getSiteSetting<T>(key: string, fallback: T): Promise<T> {
 }
 
 export async function getSiteIdentity(): Promise<SiteIdentity> {
-  return getSiteSetting<SiteIdentity>('identity', fallbackIdentity);
+  const identity = await getSiteSetting<SiteIdentity>('identity', fallbackIdentity);
+  return resolveSiteIdentityImages(identity);
 }
 
 export async function getSiteTheme(): Promise<SiteTheme> {
@@ -71,11 +79,11 @@ export async function getHomepageSections(): Promise<HomepageSection[]> {
       .order('order_index', { ascending: true });
 
     if (error || !data || data.length === 0) {
-      return fallbackSections;
+      return resolveHomepageSections(fallbackSections);
     }
-    return data as HomepageSection[];
+    return resolveHomepageSections(data as HomepageSection[]);
   } catch {
-    return fallbackSections;
+    return resolveHomepageSections(fallbackSections);
   }
 }
 
@@ -88,13 +96,42 @@ export async function getVillageOfficials(): Promise<VillageOfficial[]> {
       .eq('is_active', true)
       .order('order_index', { ascending: true });
 
-    if (error || !data || data.length === 0) {
+    if (error) {
       return fallbackOfficials;
     }
-    return data as VillageOfficial[];
+    // Data kosong adalah kondisi valid (mis. semua aparatur disembunyikan admin),
+    // jadi jangan paksa fallback lokal yang akan menimpa perubahan admin.
+    return (data ?? []) as VillageOfficial[];
   } catch {
     return fallbackOfficials;
   }
+}
+
+export async function getAdminVillageOfficials(): Promise<VillageOfficial[]> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('village_officials')
+      .select('*')
+      .order('order_index', { ascending: true });
+
+    if (error) {
+      return fallbackOfficials;
+    }
+    return (data ?? []) as VillageOfficial[];
+  } catch {
+    return fallbackOfficials;
+  }
+}
+
+const FALLBACK_POST_BY_SLUG = new Map(fallbackPosts.map((post) => [post.slug, post]));
+
+function withFallbackPostMeta(post: Post): Post {
+  const fallback = FALLBACK_POST_BY_SLUG.get(post.slug);
+  return resolvePostImages({
+    ...post,
+    external_url: post.external_url ?? fallback?.external_url ?? null,
+  });
 }
 
 export async function getPosts(limit = 10, categorySlug?: string): Promise<Post[]> {
@@ -109,15 +146,17 @@ export async function getPosts(limit = 10, categorySlug?: string): Promise<Post[
 
     const { data, error } = await query;
     if (error || !data || data.length === 0) {
-      return fallbackPosts;
+      return fallbackPosts.map(resolvePostImages);
     }
 
-    return data.map((item: any) => ({
-      ...item,
-      category_name: item.categories?.name || 'Umum',
-    })) as Post[];
+    return data.map((item: any) =>
+      withFallbackPostMeta({
+        ...item,
+        category_name: item.categories?.name || 'Umum',
+      } as Post)
+    );
   } catch {
-    return fallbackPosts;
+    return fallbackPosts.map(resolvePostImages);
   }
 }
 
@@ -132,14 +171,16 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
       .maybeSingle();
 
     if (error || !data) {
-      return fallbackPosts.find((p) => p.slug === slug) || null;
+      const fallback = fallbackPosts.find((p) => p.slug === slug) || null;
+      return fallback ? resolvePostImages(fallback) : null;
     }
-    return {
+    return withFallbackPostMeta({
       ...data,
       category_name: data.categories?.name || 'Umum',
-    } as Post;
+    } as Post);
   } catch {
-    return fallbackPosts.find((p) => p.slug === slug) || null;
+    const fallback = fallbackPosts.find((p) => p.slug === slug) || null;
+    return fallback ? resolvePostImages(fallback) : null;
   }
 }
 
@@ -171,11 +212,11 @@ export async function getUMKMProducts(): Promise<UMKMProduct[]> {
       .order('created_at', { ascending: false });
 
     if (error || !data || data.length === 0) {
-      return fallbackUMKM;
+      return fallbackUMKM.map(resolveUMKMProductImages);
     }
-    return data as UMKMProduct[];
+    return (data as UMKMProduct[]).map(resolveUMKMProductImages);
   } catch {
-    return fallbackUMKM;
+    return fallbackUMKM.map(resolveUMKMProductImages);
   }
 }
 
@@ -207,10 +248,12 @@ export async function getPageBySlug(slug: string): Promise<PageRecord | null> {
       .maybeSingle();
 
     if (error || !data) {
-      return fallbackPages.find((p) => p.slug === slug) || null;
+      const fallback = fallbackPages.find((p) => p.slug === slug) || null;
+      return fallback ? resolvePageImages(fallback) : null;
     }
-    return data as PageRecord;
+    return resolvePageImages(data as PageRecord);
   } catch {
-    return fallbackPages.find((p) => p.slug === slug) || null;
+    const fallback = fallbackPages.find((p) => p.slug === slug) || null;
+    return fallback ? resolvePageImages(fallback) : null;
   }
 }

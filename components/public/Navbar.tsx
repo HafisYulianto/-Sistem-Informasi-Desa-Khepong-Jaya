@@ -14,6 +14,11 @@ interface NavbarProps {
 
 const LIGHT_ONLY_ROUTES = ['/login', '/admin'];
 
+const isPublicChromeHidden = (pathname: string) =>
+  LIGHT_ONLY_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
+
 const SHORT_MENU_LABELS: Record<string, string> = {
   '/': 'Beranda',
   '/berita': 'Berita',
@@ -28,6 +33,7 @@ export default function Navbar({ identity, navigation }: NavbarProps) {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname() || '/';
+  const hidePublicChrome = isPublicChromeHidden(pathname);
 
   // Halaman dengan hero gelap di bagian atas: kapsul gelap transparan mengambang di atas hero.
   // Halaman lain (login/admin) langsung memakai kaca putih buram.
@@ -38,11 +44,12 @@ export default function Navbar({ identity, navigation }: NavbarProps) {
   const headerTopClass = !hasDarkHero || scrolled ? 'pt-3 sm:pt-4' : 'pt-8 sm:pt-12';
 
   useEffect(() => {
+    if (hidePublicChrome) return;
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [hidePublicChrome]);
 
   useEffect(() => {
     setIsOpen(false);
@@ -54,6 +61,8 @@ export default function Navbar({ identity, navigation }: NavbarProps) {
   };
 
   const sortedMenus = [...navigation.menus].sort((a, b) => a.order - b.order);
+
+  if (hidePublicChrome) return null;
 
   const getMenuLabel = (menu: SiteNavigation['menus'][number]) => {
     if (SHORT_MENU_LABELS[menu.href]) return SHORT_MENU_LABELS[menu.href];

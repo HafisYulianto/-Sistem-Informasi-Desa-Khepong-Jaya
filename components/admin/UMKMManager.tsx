@@ -25,7 +25,7 @@ export default function UMKMManager({ initialProducts }: UMKMManagerProps) {
       price: 25000,
       owner_name: 'Warga Khepong Jaya',
       whatsapp_number: '6281234567890',
-      images: ['https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&auto=format&fit=crop&q=80'],
+      images: ['/images/umkm/cilok-tamong-logo.jpg'],
       is_active: true,
       created_at: new Date().toISOString(),
     };
