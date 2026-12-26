@@ -443,7 +443,18 @@ VALUES
 -- D. PERANGKAT DESA
 INSERT INTO public.village_officials (name, nip, position, period, photo_url, order_index, is_active)
 VALUES
-('Dedek Aris Syahputra', NULL, 'Kepala Desa', 'PAW 2026', NULL, 1, true);
+('Dedek Aris Syahputra', NULL, 'Kepala Desa', 'PAW 2026', NULL, 1, true),
+('Ahmad Maulana, S.Kom.', '19840212 201001 1 003', 'Sekretaris Desa', NULL, NULL, 2, true),
+('Hendra Wijaya', NULL, 'Kaur Tata Usaha & Umum', NULL, NULL, 3, true),
+('Siti Rahmawati', NULL, 'Kaur Keuangan', NULL, NULL, 4, true),
+('Rian Saputra, S.E.', NULL, 'Kaur Perencanaan', NULL, NULL, 5, true),
+('Fitriani, S.IP', NULL, 'Kasi Pemerintahan', NULL, NULL, 6, true),
+('Bambang Susilo', NULL, 'Kasi Kesejahteraan', NULL, NULL, 7, true),
+('Dian Pratama, S.Sos', NULL, 'Kasi Pelayanan', NULL, NULL, 8, true),
+('Supardi', NULL, 'Kepala Dusun I', NULL, NULL, 9, true),
+('Joko Prasetyo', NULL, 'Kepala Dusun II', NULL, NULL, 10, true),
+('Syamsul Bahri', NULL, 'Kepala Dusun III', NULL, NULL, 11, true),
+('H. Mukhtar, S.Sos.', NULL, 'Ketua BPD', NULL, NULL, 12, true);
 
 -- E. KATEGORI & BERITA
 INSERT INTO public.categories (name, slug)

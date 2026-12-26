@@ -364,3 +364,226 @@ body {
   color: #334155;
   margin: 1.25rem 0;
 }
+
+/* ================================================================== */
+/*  Bagan Struktur Organisasi (/pemerintahan)                          */
+/* ================================================================== */
+
+.org-grid-bg {
+  background-color: #f6f8f4;
+  background-image:
+    radial-gradient(ellipse 60% 55% at 12% 0%, rgba(16, 185, 129, 0.1), transparent 65%),
+    radial-gradient(ellipse 50% 50% at 88% 8%, rgba(245, 158, 11, 0.09), transparent 65%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 36px 36px, 36px 36px;
+}
+
+.org-viewport {
+  background-color: rgba(248, 250, 248, 0.72);
+  background-image:
+    radial-gradient(rgba(16, 185, 129, 0.16) 1px, transparent 1px),
+    linear-gradient(to right, rgba(15, 23, 42, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.025) 1px, transparent 1px);
+  background-size: 22px 22px, 44px 44px, 44px 44px;
+  touch-action: pan-y;
+}
+
+.org-stage {
+  will-change: transform;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.org-viewport.is-dragging .org-stage {
+  transition: none;
+}
+
+.org-line {
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.25s ease, stroke-width 0.25s ease;
+}
+
+.org-line[data-org-line='dashed'] {
+  stroke-dasharray: 5 7;
+  animation: orgDash 1.1s linear infinite;
+}
+
+.org-line.is-active {
+  stroke: #059669;
+  stroke-width: 3;
+  filter: drop-shadow(0 1px 3px rgba(5, 150, 105, 0.35));
+}
+
+.org-stage.has-selection .org-line:not(.is-active) {
+  stroke: #cbd5e1;
+  stroke-width: 1.5;
+}
+
+.org-arrow {
+  fill: #94a3b8;
+  transition: fill 0.25s ease;
+}
+
+.org-arrow.is-active {
+  fill: #059669;
+}
+
+.org-stage.has-selection .org-arrow:not(.is-active) {
+  fill: #cbd5e1;
+}
+
+.org-dot {
+  fill: #10b981;
+  stroke: #ffffff;
+  stroke-width: 1.5;
+}
+
+[data-org-node] {
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+.org-stage.has-selection [data-org-node] {
+  opacity: 0.38;
+  filter: saturate(0.75);
+}
+
+.org-stage.has-selection [data-org-node].is-active {
+  opacity: 1;
+  filter: none;
+}
+
+@keyframes orgDash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .org-stage,
+  .org-line,
+  .org-arrow,
+  [data-org-node] {
+    transition: none !important;
+  }
+
+  .org-line[data-org-line='dashed'] {
+    animation: none !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  body:has([data-org-print-root]) {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  body:has([data-org-print-root]) > *:not(main) {
+    display: none !important;
+  }
+
+  body:has([data-org-print-root]) > main {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  body:has([data-org-print-root]) * {
+    visibility: hidden !important;
+    box-shadow: none !important;
+  }
+
+  body:has([data-org-print-root]) [data-org-no-print='true'] {
+    display: none !important;
+  }
+
+  body:has([data-org-print-root]) [data-org-print-root],
+  body:has([data-org-print-root]) [data-org-print-root] * {
+    visibility: visible !important;
+  }
+
+  [data-org-print-root] {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  [data-org-print-root] [data-org-viewport] {
+    position: relative !important;
+    width: 100% !important;
+    height: 584px !important;
+    overflow: hidden !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+  }
+
+  [data-org-print-root] [data-org-stage] {
+    position: relative !important;
+    left: 50% !important;
+    top: auto !important;
+    margin: 0 0 0 -560px !important;
+    width: 1120px !important;
+    height: 630px !important;
+    transform: scale(0.92) !important;
+    transform-origin: top center !important;
+    transition: none !important;
+  }
+
+  [data-org-print-root] [data-org-node],
+  [data-org-print-root] [data-org-label] {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  [data-org-print-root] [data-org-node] > span {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  [data-org-print-root] [data-org-line] {
+    opacity: 1 !important;
+    visibility: visible !important;
+    stroke: #94a3b8 !important;
+    stroke-width: 2 !important;
+    stroke-dashoffset: 0 !important;
+    filter: none !important;
+    animation: none !important;
+  }
+
+  [data-org-print-root] [data-org-line='solid'] {
+    stroke-dasharray: none !important;
+  }
+
+  [data-org-print-root] [data-org-arrow] {
+    opacity: 1 !important;
+    visibility: visible !important;
+    fill: #94a3b8 !important;
+  }
+}
