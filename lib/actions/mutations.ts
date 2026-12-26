@@ -184,35 +184,141 @@ export async function deleteUMKM(id: string) {
   }
 }
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function isUuid(value: unknown): value is string {
+  return typeof value === 'string' && UUID_PATTERN.test(value.trim());
+}
+
+function cleanOptionalText(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed ? trimmed : null;
+}
+
+function friendlyOfficialError(message?: string): string {
+  if (!message) return 'Terjadi kesalahan saat memproses data perangkat desa.';
+  if (/row-level security|permission denied/i.test(message)) {
+    return 'Akses ditolak. Pastikan Anda masuk sebagai admin atau editor desa.';
+  }
+  return message;
+}
+
+function revalidateOfficialsPages() {
+  revalidatePath('/');
+  revalidatePath('/pemerintahan');
+  revalidatePath('/admin');
+  revalidatePath('/admin/aparatur');
+}
+
 export async function saveOfficial(official: any) {
   try {
+    const name = typeof official?.name === 'string' ? official.name.trim() : '';
+    const position =
+      typeof official?.position === 'string' ? official.position.trim() : '';
+
+    if (!name) {
+      return { success: false, error: 'Nama perangkat desa wajib diisi.' };
+    }
+    if (!position) {
+      return { success: false, error: 'Jabatan perangkat desa wajib diisi.' };
+    }
+
     const supabase = await createClient();
-    const { error } = await supabase.from('village_officials').upsert({
-      ...official,
+    const payload: Record<string, any> = {
+      name,
+      nip: cleanOptionalText(official?.nip),
+      position,
+      period: cleanOptionalText(official?.period),
+      photo_url: cleanOptionalText(official?.photo_url),
+      order_index: Number.isFinite(Number(official?.order_index))
+        ? Math.trunc(Number(official.order_index))
+        : 0,
+      is_active: official?.is_active !== false,
       updated_at: new Date().toISOString(),
-    });
+    };
 
-    if (error) return { success: false, error: error.message };
+    // Hanya sertakan id jika UUID valid. Data baru dengan id sementara
+    // dibiarkan memakai default UUID dari database.
+    if (isUuid(official?.id)) {
+      payload.id = official.id.trim();
+    }
 
-    revalidatePath('/');
-    revalidatePath('/pemerintahan');
-    return { success: true };
+    const { data, error } = await supabase
+      .from('village_officials')
+      .upsert(payload)
+      .select('*')
+      .single();
+
+    if (error) {
+      return { success: false, error: friendlyOfficialError(error.message) };
+    }
+
+    revalidateOfficialsPages();
+    return { success: true, official: data };
   } catch (err: any) {
-    return { success: false, error: err.message };
+    return { success: false, error: friendlyOfficialError(err?.message) };
   }
 }
 
 export async function deleteOfficial(id: string) {
   try {
+    if (!isUuid(id)) {
+      return { success: false, error: 'ID perangkat desa tidak valid.' };
+    }
+
     const supabase = await createClient();
     const { error } = await supabase.from('village_officials').delete().eq('id', id);
-    if (error) return { success: false, error: error.message };
+    if (error) return { success: false, error: friendlyOfficialError(error.message) };
 
-    revalidatePath('/');
-    revalidatePath('/pemerintahan');
+    revalidateOfficialsPages();
     return { success: true };
   } catch (err: any) {
-    return { success: false, error: err.message };
+    return { success: false, error: friendlyOfficialError(err?.message) };
+  }
+}
+
+export async function reorderOfficials(
+  updates: Array<{ id: string; order_index: number }>
+) {
+  try {
+    const validUpdates = (Array.isArray(updates) ? updates : [])
+      .filter(
+        (item) =>
+          item &&
+          isUuid(item.id) &&
+          Number.isFinite(Number(item.order_index))
+      )
+      .map((item) => ({
+        id: item.id.trim(),
+        order_index: Math.trunc(Number(item.order_index)),
+      }));
+
+    if (validUpdates.length === 0) {
+      return { success: false, error: 'Tidak ada perubahan urutan yang valid.' };
+    }
+
+    const supabase = await createClient();
+    const updatedAt = new Date().toISOString();
+    const results = await Promise.all(
+      validUpdates.map((item) =>
+        supabase
+          .from('village_officials')
+          .update({ order_index: item.order_index, updated_at: updatedAt })
+          .eq('id', item.id)
+      )
+    );
+
+    const failed = results.find((result) => result.error);
+    if (failed?.error) {
+      return { success: false, error: friendlyOfficialError(failed.error.message) };
+    }
+
+    revalidateOfficialsPages();
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: friendlyOfficialError(err?.message) };
   }
 }
 

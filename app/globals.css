@@ -534,7 +534,7 @@ body {
   [data-org-print-root] [data-org-viewport] {
     position: relative !important;
     width: 100% !important;
-    height: 584px !important;
+    height: calc(var(--org-stage-height, 630px) * var(--org-print-scale, 0.92)) !important;
     overflow: hidden !important;
     border: 0 !important;
     border-radius: 0 !important;
@@ -548,8 +548,8 @@ body {
     top: auto !important;
     margin: 0 0 0 -560px !important;
     width: 1120px !important;
-    height: 630px !important;
-    transform: scale(0.92) !important;
+    height: var(--org-stage-height, 630px) !important;
+    transform: scale(var(--org-print-scale, 0.92)) !important;
     transform-origin: top center !important;
     transition: none !important;
   }

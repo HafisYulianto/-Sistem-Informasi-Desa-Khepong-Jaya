@@ -1,4 +1,4 @@
-import { getVillageOfficials } from '@/lib/data/api';
+import { getAdminVillageOfficials } from '@/lib/data/api';
 import AparaturManager from '@/components/admin/AparaturManager';
 
 export const metadata = {
@@ -6,6 +6,6 @@ export const metadata = {
 };
 
 export default async function AdminAparaturPage() {
-  const officials = await getVillageOfficials();
+  const officials = await getAdminVillageOfficials();
   return <AparaturManager initialOfficials={officials} />;
 }

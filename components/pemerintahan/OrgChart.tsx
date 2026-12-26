@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
+  CSSProperties,
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
 } from 'react';
@@ -19,6 +20,11 @@ import {
 import { VillageOfficial } from '@/lib/types/database';
 import { isValidManagedImageUrl } from '@/lib/utils/images';
 import {
+  classifyOfficialGroup,
+  resolveOfficialDusun,
+  type OfficialGroup,
+} from '@/lib/utils/officials';
+import {
   gsap,
   ScrollTrigger,
   useGsap,
@@ -30,6 +36,8 @@ import {
 const STAGE_WIDTH = 1120;
 const STAGE_HEIGHT = 630;
 const AXIS_X = 560;
+const SPINE_X = 14;
+const MAX_NODES_PER_ROW = 6;
 const MIN_ZOOM = 0.3;
 const MAX_ZOOM = 1.8;
 
@@ -44,32 +52,97 @@ const KADUS_PILL_TOP = 456;
 const KADUS_PILL_BOTTOM = 482;
 const KADUS_BUS_Y = 498;
 
-const KAUR_SLOTS = [
-  { x: 25, y: 338, w: 160, h: 80 },
-  { x: 207, y: 338, w: 160, h: 80 },
-  { x: 389, y: 338, w: 160, h: 80 },
-];
-const KASI_SLOTS = [
-  { x: 571, y: 338, w: 160, h: 80 },
-  { x: 753, y: 338, w: 160, h: 80 },
-  { x: 935, y: 338, w: 160, h: 80 },
-];
-const KADUS_SLOTS = [
-  { x: 234, y: 520, w: 188, h: 84 },
-  { x: 466, y: 520, w: 188, h: 84 },
-  { x: 698, y: 520, w: 188, h: 84 },
-];
+interface RowLayoutConfig {
+  left: number;
+  width: number;
+  slotWidth: number;
+  gap: number;
+  y: number;
+  height: number;
+}
 
-const DUSUN_NAMES: Record<string, string> = {
-  'kepala dusun i': 'Dusun Krajan',
-  'kepala dusun 1': 'Dusun Krajan',
-  'kepala dusun ii': 'Dusun Rejo',
-  'kepala dusun 2': 'Dusun Rejo',
-  'kepala dusun iii': 'Dusun Jaya',
-  'kepala dusun 3': 'Dusun Jaya',
+const KAUR_ROW: RowLayoutConfig = {
+  left: 25,
+  width: 524,
+  slotWidth: 160,
+  gap: 22,
+  y: 338,
+  height: 80,
+};
+const KASI_ROW: RowLayoutConfig = {
+  left: 571,
+  width: 524,
+  slotWidth: 160,
+  gap: 22,
+  y: 338,
+  height: 80,
+};
+const KADUS_ROW: RowLayoutConfig = {
+  left: 234,
+  width: 652,
+  slotWidth: 188,
+  gap: 44,
+  y: 520,
+  height: 84,
+};
+// Baris KAUR/KASI memakai lebar penuh bila salah satu kelompok berisi > 3
+// pejabat atau hanya salah satu kelompok yang terisi.
+const KAUR_KASI_FULL_ROW: RowLayoutConfig = {
+  left: 25,
+  width: 1070,
+  slotWidth: 160,
+  gap: 22,
+  y: 338,
+  height: 80,
+};
+const KADUS_WIDE_ROW: RowLayoutConfig = {
+  left: 25,
+  width: 1070,
+  slotWidth: 188,
+  gap: 44,
+  y: 520,
+  height: 84,
 };
 
-type NodeGroup = 'kades' | 'bpd' | 'sekdes' | 'kaur' | 'kasi' | 'kadus' | 'lainnya';
+interface RowSlot {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+function buildRowSlots(count: number, layout: RowLayoutConfig): RowSlot[] {
+  if (count <= 0) return [];
+  const { left, width, slotWidth, gap, y, height } = layout;
+
+  // Untuk 1-3 pejabat, pertahankan ukuran kartu asli dan pusatkan barisnya.
+  if (count <= 3) {
+    const totalWidth = count * slotWidth + (count - 1) * gap;
+    const startX = left + (width - totalWidth) / 2;
+    return Array.from({ length: count }, (_, index) => ({
+      x: startX + index * (slotWidth + gap),
+      y,
+      w: slotWidth,
+      h: height,
+    }));
+  }
+
+  // Bila admin menambah pejabat pada baris yang sama, kartu dipadatkan
+  // otomatis agar seluruh baris tetap muat di dalam stage bagan.
+  const compactGap = Math.max(10, Math.round(gap * 0.65));
+  const fittedWidth = Math.floor((width - compactGap * (count - 1)) / count);
+  const compactWidth = Math.min(slotWidth, Math.max(80, fittedWidth));
+  const totalWidth = compactWidth * count + compactGap * (count - 1);
+  const startX = left + (width - totalWidth) / 2;
+  return Array.from({ length: count }, (_, index) => ({
+    x: startX + index * (compactWidth + compactGap),
+    y,
+    w: compactWidth,
+    h: height,
+  }));
+}
+
+type NodeGroup = OfficialGroup;
 type NodeTone = 'emerald' | 'amber';
 
 interface ChartNode {
@@ -117,21 +190,6 @@ interface GridGroup {
   members: VillageOfficial[];
 }
 
-function normalizeText(value: string): string {
-  return value.toLowerCase().replace(/\s+/g, ' ').trim();
-}
-
-function classifyPosition(position: string): NodeGroup {
-  const value = normalizeText(position);
-  if (value.includes('kepala desa') && !value.includes('dusun')) return 'kades';
-  if (value.includes('bpd') || value.includes('permusyawaratan')) return 'bpd';
-  if (value.includes('sekretaris desa') || value.includes('sekdes')) return 'sekdes';
-  if (value.includes('kepala dusun') || value.includes('kadus')) return 'kadus';
-  if (value.includes('kaur') || value.includes('kepala urusan')) return 'kaur';
-  if (value.includes('kasi') || value.includes('kepala seksi')) return 'kasi';
-  return 'lainnya';
-}
-
 function getInitials(name: string): string {
   const parts = name
     .replace(/,/g, ' ')
@@ -164,7 +222,7 @@ function getChartMeta(official: VillageOfficial, group: NodeGroup): string | nul
     return official.nip ? `NIP. ${official.nip}` : official.period || null;
   }
   if (group === 'kadus') {
-    return DUSUN_NAMES[normalizeText(official.position)] || official.period || null;
+    return resolveOfficialDusun(official.position) || official.period || null;
   }
   return official.nip ? `NIP. ${official.nip}` : official.period || null;
 }
@@ -179,7 +237,7 @@ function getGridMeta(official: VillageOfficial, group: NodeGroup): string | null
     return official.period ? `Masa Jabatan ${official.period}` : null;
   }
   if (group === 'kadus') {
-    return DUSUN_NAMES[normalizeText(official.position)] || official.period || null;
+    return resolveOfficialDusun(official.position) || official.period || null;
   }
   if (official.nip) return `NIP. ${official.nip}`;
   return official.period || null;
@@ -210,7 +268,7 @@ function buildRawGroups(officials: VillageOfficial[]): RawGroups {
   );
 
   for (const official of sorted) {
-    const group = classifyPosition(official.position);
+    const group = classifyOfficialGroup(official.position);
     if (group === 'kades') {
       if (!groups.kades) groups.kades = official;
       else groups.lainnya.push(official);
@@ -310,34 +368,24 @@ export default function OrgChart({ officials }: { officials: VillageOfficial[] }
       ? { official: raw.sekdes, group: 'sekdes', ...SEKDES_BOX, tone: 'emerald' }
       : null;
 
-    const kaurNodes: ChartNode[] = raw.kaur
-      .slice(0, KAUR_SLOTS.length)
-      .map((official, index) => ({
-        official,
-        group: 'kaur',
-        ...KAUR_SLOTS[index],
-        tone: 'emerald',
-      }));
-    const kasiNodes: ChartNode[] = raw.kasi
-      .slice(0, KASI_SLOTS.length)
-      .map((official, index) => ({
-        official,
-        group: 'kasi',
-        ...KASI_SLOTS[index],
-        tone: 'amber',
-      }));
-    const kadusNodes: ChartNode[] = raw.kadus
-      .slice(0, KADUS_SLOTS.length)
-      .map((official, index) => ({
-        official,
-        group: 'kadus',
-        ...KADUS_SLOTS[index],
-        tone: 'emerald',
-      }));
+    const kaurNodes: ChartNode[] = [];
+    const kasiNodes: ChartNode[] = [];
+    const kadusNodes: ChartNode[] = [];
+    let stageHeight = STAGE_HEIGHT;
 
     const connectors: Connector[] = [];
     const arrows: Arrow[] = [];
     const labels: GroupLabel[] = [];
+    const baseGeometry = {
+      pillTop: ROW_PILL_TOP,
+      pillBottom: ROW_PILL_BOTTOM,
+      busY: ROW_BUS_Y,
+    };
+    const baseKadusGeometry = {
+      pillTop: KADUS_PILL_TOP,
+      pillBottom: KADUS_PILL_BOTTOM,
+      busY: KADUS_BUS_Y,
+    };
 
     if (kadesNode && sekdesNode) {
       const ids = [kadesNode.official.id, sekdesNode.official.id];
@@ -367,19 +415,6 @@ export default function OrgChart({ officials }: { officials: VillageOfficial[] }
       });
     }
 
-    const descendantNodes = [...kaurNodes, ...kasiNodes, ...kadusNodes];
-    const hasChildren = Boolean(sekdesNode && descendantNodes.length > 0);
-
-    if (sekdesNode) {
-      const descendantIds = descendantNodes.map((node) => node.official.id);
-      if (descendantIds.length > 0) {
-        connectors.push({
-          d: `M${AXIS_X} ${sekdesNode.y + sekdesNode.h} V266`,
-          ids: [sekdesNode.official.id, ...descendantIds],
-        });
-      }
-    }
-
     const addDrops = (
       nodes: ChartNode[],
       busY: number,
@@ -396,88 +431,302 @@ export default function OrgChart({ officials }: { officials: VillageOfficial[] }
       }
     };
 
-    if (sekdesNode && kaurNodes.length > 0) {
-      const centers = kaurNodes.map((node) => node.x + node.w / 2);
+    const blockMeta: Record<
+      'kaur' | 'kasi' | 'kadus',
+      { label: string; width: number; moreLabel: string; moreWidth: number }
+    > = {
+      kaur: {
+        label: 'Unsur Staf / Kepala Urusan (KAUR)',
+        width: 240,
+        moreLabel: 'KAUR (lanjutan)',
+        moreWidth: 150,
+      },
+      kasi: {
+        label: 'Unsur Pelaksana Teknis / Kepala Seksi (KASI)',
+        width: 312,
+        moreLabel: 'KASI (lanjutan)',
+        moreWidth: 150,
+      },
+      kadus: {
+        label: 'Unsur Kewilayahan / Kepala Dusun (KADUS)',
+        width: 302,
+        moreLabel: 'KADUS (lanjutan)',
+        moreWidth: 160,
+      },
+    };
+
+    const makeNodes = (
+      group: 'kaur' | 'kasi' | 'kadus',
+      members: VillageOfficial[],
+      layout: RowLayoutConfig
+    ): ChartNode[] => {
+      const slots = buildRowSlots(members.length, layout);
+      return members.map((official, index) => ({
+        official,
+        group,
+        ...slots[index],
+        tone: getTone(group),
+      }));
+    };
+
+    const registerBlock = (
+      group: 'kaur' | 'kasi' | 'kadus',
+      nodes: ChartNode[],
+      geometry: { pillTop: number; pillBottom: number; busY: number },
+      options: {
+        mode: 'center' | 'spine';
+        continuation?: boolean;
+        keySuffix?: string;
+      }
+    ) => {
+      if (!sekdesNode || nodes.length === 0) return;
+
+      const centers = nodes.map((node) => node.x + node.w / 2);
       const first = Math.min(...centers);
       const last = Math.max(...centers);
       const center = (first + last) / 2;
       const ids = [
         sekdesNode.official.id,
-        ...kaurNodes.map((node) => node.official.id),
+        ...nodes.map((node) => node.official.id),
       ];
+      const meta = blockMeta[group];
+      const width = options.continuation ? meta.moreWidth : meta.width;
+      const labelLeft = clamp(center - width / 2, 12, STAGE_WIDTH - width - 12);
+      const { pillTop, pillBottom, busY } = geometry;
+
+      if (options.mode === 'center') {
+        const trunk =
+          Math.abs(center - AXIS_X) < 0.5
+            ? `M${AXIS_X} 266 V${pillTop}`
+            : `M${AXIS_X} 266 H${center} V${pillTop}`;
+        connectors.push({ d: trunk, ids });
+      } else {
+        // Saat baris bertumpuk, trunk utama dipindah ke sisi kiri stage agar
+        // tidak memotong kartu pada baris di atasnya.
+        connectors.push({
+          d: `M${AXIS_X} 266 H${SPINE_X} V${pillTop + 13} H${labelLeft}`,
+          ids,
+        });
+      }
+
       connectors.push({
-        d: `M${AXIS_X} 266 H${center} V${ROW_PILL_TOP}`,
+        d: `M${center} ${pillBottom} V${busY} M${first} ${busY} H${last}`,
         ids,
       });
-      connectors.push({
-        d: `M${center} ${ROW_PILL_BOTTOM} V${ROW_BUS_Y} M${first} ${ROW_BUS_Y} H${last}`,
-        ids,
-      });
-      addDrops(kaurNodes, ROW_BUS_Y, sekdesNode);
-      const width = 240;
+      addDrops(nodes, busY, sekdesNode);
+
       labels.push({
-        key: 'kaur',
-        text: 'Unsur Staf / Kepala Urusan (KAUR)',
-        left: clamp(center - width / 2, 12, STAGE_WIDTH - width - 12),
-        top: ROW_PILL_TOP,
+        key: `${group}-${options.keySuffix ?? 'main'}`,
+        text: options.continuation ? meta.moreLabel : meta.label,
+        left: labelLeft,
+        top: pillTop,
         width,
       });
+    };
+
+    const chunkMembers = (list: VillageOfficial[]): VillageOfficial[][] => {
+      const chunks: VillageOfficial[][] = [];
+      for (let index = 0; index < list.length; index += MAX_NODES_PER_ROW) {
+        chunks.push(list.slice(index, index + MAX_NODES_PER_ROW));
+      }
+      return chunks;
+    };
+
+    const makeKadusLayout = (count: number, y: number): RowLayoutConfig => ({
+      ...(count > 3 ? KADUS_WIDE_ROW : KADUS_ROW),
+      y,
+    });
+
+    const makeStackedGeometry = (pillTop: number) => ({
+      pillTop,
+      pillBottom: pillTop + 26,
+      busY: pillTop + 42,
+      nodeY: pillTop + 64,
+    });
+
+    const hasBaseZones =
+      raw.kaur.length > 0 &&
+      raw.kasi.length > 0 &&
+      raw.kaur.length <= 3 &&
+      raw.kasi.length <= 3;
+
+    if (hasBaseZones) {
+      // Tata letak asli sesuai screenshot: KAUR di kiri, KASI di kanan.
+      const baseKaur = makeNodes('kaur', raw.kaur, KAUR_ROW);
+      const baseKasi = makeNodes('kasi', raw.kasi, KASI_ROW);
+      kaurNodes.push(...baseKaur);
+      kasiNodes.push(...baseKasi);
+      registerBlock('kaur', baseKaur, baseGeometry, { mode: 'center' });
+      registerBlock('kasi', baseKasi, baseGeometry, { mode: 'center' });
+
+      if (raw.kadus.length > 0) {
+        const kadusChunks = chunkMembers(raw.kadus);
+        if (kadusChunks.length === 1) {
+          const nodes = makeNodes(
+            'kadus',
+            raw.kadus,
+            makeKadusLayout(raw.kadus.length, KADUS_ROW.y)
+          );
+          kadusNodes.push(...nodes);
+          registerBlock('kadus', nodes, baseKadusGeometry, { mode: 'center' });
+          stageHeight = STAGE_HEIGHT;
+        } else {
+          // Baris KADUS utama tetap pada posisi asli, sisanya ditumpuk di bawah.
+          const firstNodes = makeNodes(
+            'kadus',
+            kadusChunks[0],
+            makeKadusLayout(kadusChunks[0].length, KADUS_WIDE_ROW.y)
+          );
+          kadusNodes.push(...firstNodes);
+          registerBlock('kadus', firstNodes, baseKadusGeometry, {
+            mode: 'center',
+          });
+          let cursorTop = KADUS_WIDE_ROW.y + KADUS_WIDE_ROW.height + 24;
+          for (let index = 1; index < kadusChunks.length; index += 1) {
+            const geometry = makeStackedGeometry(cursorTop);
+            const layout = makeKadusLayout(
+              kadusChunks[index].length,
+              geometry.nodeY
+            );
+            const nodes = makeNodes('kadus', kadusChunks[index], layout);
+            kadusNodes.push(...nodes);
+            registerBlock('kadus', nodes, geometry, {
+              mode: 'spine',
+              continuation: true,
+              keySuffix: `more-${index}`,
+            });
+            cursorTop = geometry.nodeY + layout.height + 24;
+          }
+          stageHeight = cursorTop - 24 + 26;
+        }
+      } else {
+        stageHeight = KAUR_ROW.y + KAUR_ROW.height + 26;
+      }
+    } else {
+      // Komposisi lain (mis. KAUR/KASI > 3 atau salah satu kosong).
+      // Baris yang muat hingga 6 kartu dipertahankan dalam satu baris;
+      // lebih dari itu baris ditumpuk dengan trunk di sisi kiri.
+      const upperCount = raw.kaur.length + raw.kasi.length;
+      let cursorTop = ROW_PILL_TOP;
+      let upperAtBase = false;
+
+      if (upperCount > 0 && upperCount <= MAX_NODES_PER_ROW) {
+        const combined = [...raw.kaur, ...raw.kasi];
+        const slots = buildRowSlots(combined.length, {
+          ...KAUR_KASI_FULL_ROW,
+          y: KAUR_ROW.y,
+        });
+        const kaurPart: ChartNode[] = raw.kaur.map((official, index) => ({
+          official,
+          group: 'kaur',
+          ...slots[index],
+          tone: 'emerald',
+        }));
+        const kasiPart: ChartNode[] = raw.kasi.map((official, index) => ({
+          official,
+          group: 'kasi',
+          ...slots[raw.kaur.length + index],
+          tone: 'amber',
+        }));
+        kaurNodes.push(...kaurPart);
+        kasiNodes.push(...kasiPart);
+        if (kaurPart.length > 0) {
+          registerBlock('kaur', kaurPart, baseGeometry, { mode: 'spine' });
+        }
+        if (kasiPart.length > 0) {
+          registerBlock('kasi', kasiPart, baseGeometry, { mode: 'spine' });
+        }
+        upperAtBase = true;
+        cursorTop = KAUR_ROW.y + KAUR_ROW.height + 24;
+      } else if (upperCount > 0) {
+        const sections: Array<{
+          group: 'kaur' | 'kasi';
+          members: VillageOfficial[];
+        }> = [
+          { group: 'kaur', members: raw.kaur },
+          { group: 'kasi', members: raw.kasi },
+        ];
+        for (const section of sections) {
+          const chunks = chunkMembers(section.members);
+          chunks.forEach((chunk, index) => {
+            const geometry = makeStackedGeometry(cursorTop);
+            const layout: RowLayoutConfig = {
+              ...KAUR_KASI_FULL_ROW,
+              y: geometry.nodeY,
+            };
+            const nodes = makeNodes(section.group, chunk, layout);
+            if (section.group === 'kaur') kaurNodes.push(...nodes);
+            else kasiNodes.push(...nodes);
+            registerBlock(section.group, nodes, geometry, {
+              mode: 'spine',
+              continuation: index > 0,
+              keySuffix: index === 0 ? 'main' : `more-${index}`,
+            });
+            cursorTop = geometry.nodeY + layout.height + 24;
+          });
+        }
+      }
+
+      if (raw.kadus.length > 0) {
+        const kadusChunks = chunkMembers(raw.kadus);
+        const canUseBaseKadusRow =
+          kadusChunks.length === 1 && (upperAtBase || upperCount === 0);
+
+        if (canUseBaseKadusRow) {
+          const nodes = makeNodes(
+            'kadus',
+            raw.kadus,
+            makeKadusLayout(raw.kadus.length, KADUS_ROW.y)
+          );
+          kadusNodes.push(...nodes);
+          registerBlock('kadus', nodes, baseKadusGeometry, {
+            mode: upperCount === 0 ? 'center' : 'spine',
+          });
+          stageHeight = STAGE_HEIGHT;
+        } else {
+          let kadusCursor = KADUS_PILL_TOP;
+          kadusChunks.forEach((chunk, index) => {
+            const useBaseFirst =
+              index === 0 && (upperAtBase || upperCount === 0);
+            if (index === 0 && !useBaseFirst) kadusCursor = cursorTop;
+            const geometry = useBaseFirst
+              ? baseKadusGeometry
+              : makeStackedGeometry(kadusCursor);
+            const layout = makeKadusLayout(
+              chunk.length,
+              useBaseFirst ? KADUS_ROW.y : kadusCursor + 64
+            );
+            const nodes = makeNodes('kadus', chunk, layout);
+            kadusNodes.push(...nodes);
+            registerBlock('kadus', nodes, geometry, {
+              mode: useBaseFirst && upperCount === 0 ? 'center' : 'spine',
+              continuation: index > 0,
+              keySuffix: index === 0 ? 'main' : `more-${index}`,
+            });
+            kadusCursor = layout.y + layout.height + 24;
+          });
+          stageHeight = kadusCursor - 24 + 26;
+        }
+      } else if (upperCount > 0) {
+        stageHeight = cursorTop - 24 + 26;
+      } else {
+        stageHeight = Math.max(
+          276,
+          (sekdesNode ? sekdesNode.y + sekdesNode.h : 238) + 38
+        );
+      }
     }
 
-    if (sekdesNode && kasiNodes.length > 0) {
-      const centers = kasiNodes.map((node) => node.x + node.w / 2);
-      const first = Math.min(...centers);
-      const last = Math.max(...centers);
-      const center = (first + last) / 2;
-      const ids = [
-        sekdesNode.official.id,
-        ...kasiNodes.map((node) => node.official.id),
-      ];
-      connectors.push({
-        d: `M${AXIS_X} 266 H${center} V${ROW_PILL_TOP}`,
-        ids,
-      });
-      connectors.push({
-        d: `M${center} ${ROW_PILL_BOTTOM} V${ROW_BUS_Y} M${first} ${ROW_BUS_Y} H${last}`,
-        ids,
-      });
-      addDrops(kasiNodes, ROW_BUS_Y, sekdesNode);
-      const width = 312;
-      labels.push({
-        key: 'kasi',
-        text: 'Unsur Pelaksana Teknis / Kepala Seksi (KASI)',
-        left: clamp(center - width / 2, 12, STAGE_WIDTH - width - 12),
-        top: ROW_PILL_TOP,
-        width,
-      });
-    }
+    const descendantNodes = [...kaurNodes, ...kasiNodes, ...kadusNodes];
+    const hasChildren = Boolean(sekdesNode && descendantNodes.length > 0);
 
-    if (sekdesNode && kadusNodes.length > 0) {
-      const centers = kadusNodes.map((node) => node.x + node.w / 2);
-      const first = Math.min(...centers);
-      const last = Math.max(...centers);
-      const center = (first + last) / 2;
-      const ids = [
-        sekdesNode.official.id,
-        ...kadusNodes.map((node) => node.official.id),
-      ];
-      const trunk =
-        Math.abs(center - AXIS_X) < 0.5
-          ? `M${AXIS_X} 266 V${KADUS_PILL_TOP}`
-          : `M${AXIS_X} 266 H${center} V${KADUS_PILL_TOP}`;
-      connectors.push({ d: trunk, ids });
-      connectors.push({
-        d: `M${center} ${KADUS_PILL_BOTTOM} V${KADUS_BUS_Y} M${first} ${KADUS_BUS_Y} H${last}`,
-        ids,
-      });
-      addDrops(kadusNodes, KADUS_BUS_Y, sekdesNode);
-      const width = 302;
-      labels.push({
-        key: 'kadus',
-        text: 'Unsur Kewilayahan / Kepala Dusun (KADUS)',
-        left: clamp(center - width / 2, 12, STAGE_WIDTH - width - 12),
-        top: KADUS_PILL_TOP,
-        width,
+    if (sekdesNode && hasChildren) {
+      connectors.unshift({
+        d: `M${AXIS_X} ${sekdesNode.y + sekdesNode.h} V266`,
+        ids: [
+          sekdesNode.official.id,
+          ...descendantNodes.map((node) => node.official.id),
+        ],
       });
     }
 
@@ -492,8 +741,12 @@ export default function OrgChart({ officials }: { officials: VillageOfficial[] }
       arrows,
       labels,
       hasJunction: hasChildren,
+      stageHeight,
     };
   }, [raw]);
+
+  const stageHeight = chart.stageHeight;
+  const printScale = Math.min(0.92, 640 / stageHeight);
 
   const gridGroups = useMemo<GridGroup[]>(() => {
     const pimpinan: VillageOfficial[] = [];
@@ -536,14 +789,18 @@ export default function OrgChart({ officials }: { officials: VillageOfficial[] }
     ? officials.find((official) => official.id === selectedId) ?? null
     : null;
   const selectedGroup = selectedOfficial
-    ? classifyPosition(selectedOfficial.position)
+    ? classifyOfficialGroup(selectedOfficial.position)
     : null;
   const selectedMeta =
     selectedOfficial && selectedGroup
       ? getGridMeta(selectedOfficial, selectedGroup)
       : null;
 
-  const highlightId = hoveredId ?? selectedId;
+  const rawHighlightId = hoveredId ?? selectedId;
+  const highlightId =
+    rawHighlightId && officials.some((official) => official.id === rawHighlightId)
+      ? rawHighlightId
+      : null;
 
   const fitView = useCallback(() => {
     const viewport = viewportRef.current;
@@ -553,13 +810,13 @@ export default function OrgChart({ officials }: { officials: VillageOfficial[] }
     if (!width || !height) return;
 
     const fit = clamp(
-      Math.min(1, (width - 24) / STAGE_WIDTH, (height - 24) / STAGE_HEIGHT),
+      Math.min(1, (width - 24) / STAGE_WIDTH, (height - 24) / stageHeight),
       MIN_ZOOM,
       1
     );
     const zoom = width < 640 ? Math.max(fit, 0.46) : fit;
     setView({ zoom, x: 0, y: 0 });
-  }, []);
+  }, [stageHeight]);
 
   const zoomByFactor = useCallback(
     (factor: number, clientX?: number, clientY?: number) => {
@@ -1016,7 +1273,7 @@ export default function OrgChart({ officials }: { officials: VillageOfficial[] }
   );
 
   const renderGridCard = (official: VillageOfficial) => {
-    const group = classifyPosition(official.position);
+    const group = classifyOfficialGroup(official.position);
     const role = getGridRole(official, group);
     const meta = getGridMeta(official, group);
     const tone = getTone(group);
@@ -1102,11 +1359,12 @@ export default function OrgChart({ officials }: { officials: VillageOfficial[] }
             </p>
           </div>
 
-          <div
-            data-org-toolbar="true"
-            className="flex flex-wrap items-center gap-2.5 sm:gap-3"
-          >
-            <div className="flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/85 px-3 py-1.5 shadow-sm backdrop-blur">
+          {officials.length > 0 && (
+            <div
+              data-org-toolbar="true"
+              className="flex flex-wrap items-center gap-2.5 sm:gap-3"
+            >
+              <div className="flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/85 px-3 py-1.5 shadow-sm backdrop-blur">
               <button
                 type="button"
                 aria-pressed={viewMode === 'chart'}
@@ -1185,18 +1443,32 @@ export default function OrgChart({ officials }: { officials: VillageOfficial[] }
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={handleDownloadPdf}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200/80 bg-white/90 px-3.5 py-2 text-[11px] font-bold text-slate-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300 hover:text-emerald-700 motion-reduce:transition-none"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>Unduh Bagan (PDF)</span>
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={handleDownloadPdf}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200/80 bg-white/90 px-3.5 py-2 text-[11px] font-bold text-slate-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300 hover:text-emerald-700 motion-reduce:transition-none"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Unduh Bagan (PDF)</span>
+              </button>
+            </div>
+          )}
         </div>
 
-        {viewMode === 'chart' ? (
+        {officials.length === 0 ? (
+          <div className="mt-5 flex flex-col items-center justify-center rounded-[1.75rem] border border-dashed border-slate-300/80 bg-white/70 px-6 py-16 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_24px_60px_-38px_rgba(15,23,42,0.25)]">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+              <UserCheck className="h-7 w-7" />
+            </span>
+            <h3 className="mt-4 font-heading text-lg font-extrabold tracking-tight text-slate-900">
+              Struktur organisasi belum tersedia
+            </h3>
+            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-500 sm:text-sm">
+              Data perangkat desa belum ditambahkan. Silakan kelola melalui panel
+              admin menu Perangkat Desa agar tampil di halaman ini.
+            </p>
+          </div>
+        ) : viewMode === 'chart' ? (
           <div className="mt-5">
             <div
               ref={viewportRef}
@@ -1207,6 +1479,12 @@ export default function OrgChart({ officials }: { officials: VillageOfficial[] }
               onPointerCancel={endDrag}
               onDoubleClick={handleDoubleClick}
               onDragStart={(event) => event.preventDefault()}
+              style={
+                {
+                  '--org-stage-height': `${stageHeight}px`,
+                  '--org-print-scale': `${printScale}`,
+                } as CSSProperties
+              }
               className={`org-viewport relative h-[360px] select-none overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_24px_60px_-38px_rgba(15,23,42,0.35)] backdrop-blur-[1px] sm:h-[560px] lg:h-[660px] ${
                 isDragging
                   ? 'is-dragging cursor-grabbing'
@@ -1220,7 +1498,7 @@ export default function OrgChart({ officials }: { officials: VillageOfficial[] }
                 }`}
                 style={{
                   width: STAGE_WIDTH,
-                  height: STAGE_HEIGHT,
+                  height: stageHeight,
                   transform: `translate(-50%, -50%) translate(${view.x}px, ${view.y}px) scale(${view.zoom})`,
                 }}
               >
@@ -1228,8 +1506,8 @@ export default function OrgChart({ officials }: { officials: VillageOfficial[] }
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible"
                   width={STAGE_WIDTH}
-                  height={STAGE_HEIGHT}
-                  viewBox={`0 0 ${STAGE_WIDTH} ${STAGE_HEIGHT}`}
+                  height={stageHeight}
+                  viewBox={`0 0 ${STAGE_WIDTH} ${stageHeight}`}
                 >
                   {chart.connectors.map((connector, index) => (
                     <path
@@ -1335,7 +1613,9 @@ export default function OrgChart({ officials }: { officials: VillageOfficial[] }
                 <MousePointer2 className="h-4 w-4" />
               </span>
               <span>
-                {viewMode === 'chart' ? (
+                {officials.length === 0
+                  ? 'Belum ada data perangkat desa aktif. Tambahkan melalui panel admin Perangkat Desa.'
+                  : viewMode === 'chart' ? (
                   <>
                     <span className="hidden sm:inline">
                       Klik kartu untuk menyorot jalur koordinasi. Seret latar bagan
@@ -1361,7 +1641,7 @@ export default function OrgChart({ officials }: { officials: VillageOfficial[] }
               <X className="h-3.5 w-3.5" />
               <span>Tutup</span>
             </button>
-          ) : viewMode === 'chart' ? (
+          ) : officials.length > 0 && viewMode === 'chart' ? (
             <span className="hidden items-center gap-1.5 text-[11px] font-semibold text-slate-400 sm:flex">
               <Hand className="h-3.5 w-3.5" />
               Geser &amp; perbesar bagan

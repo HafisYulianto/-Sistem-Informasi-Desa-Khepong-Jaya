@@ -96,10 +96,29 @@ export async function getVillageOfficials(): Promise<VillageOfficial[]> {
       .eq('is_active', true)
       .order('order_index', { ascending: true });
 
-    if (error || !data || data.length === 0) {
+    if (error) {
       return fallbackOfficials;
     }
-    return data as VillageOfficial[];
+    // Data kosong adalah kondisi valid (mis. semua aparatur disembunyikan admin),
+    // jadi jangan paksa fallback lokal yang akan menimpa perubahan admin.
+    return (data ?? []) as VillageOfficial[];
+  } catch {
+    return fallbackOfficials;
+  }
+}
+
+export async function getAdminVillageOfficials(): Promise<VillageOfficial[]> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('village_officials')
+      .select('*')
+      .order('order_index', { ascending: true });
+
+    if (error) {
+      return fallbackOfficials;
+    }
+    return (data ?? []) as VillageOfficial[];
   } catch {
     return fallbackOfficials;
   }
