@@ -23,7 +23,7 @@
 
 **Sistem Informasi Desa Khepong Jaya** adalah portal web modern berkinerja tinggi yang dirancang dengan konsep **100% Dinamis (Zero-Hardcode)**. 
 
-Seluruh elemen website—mulai dari identitas desa, warna tema CSS, susunan menu navigasi, blok halaman (*page builder*), transparansi APBDes, berita, katalog produk UMKM, hingga aspirasi warga—dikelola secara fleksibel melalui Admin Panel tanpa perlu mengubah baris kode atau melakukan *build/deploy* ulang.
+Seluruh elemen website—mulai dari identitas desa, warna tema CSS, susunan menu navigasi, blok halaman (*page builder*), transparansi APBDes, berita, katalog produk UMKM, struktur perangkat desa, hingga aspirasi warga—dikelola secara fleksibel melalui Admin Panel tanpa perlu mengubah baris kode atau melakukan *build/deploy* ulang.
 
 ---
 
@@ -60,6 +60,19 @@ Seluruh elemen website—mulai dari identitas desa, warna tema CSS, susunan menu
 * **Client-Side WebP Compression**: Foto otomatis dikompresi di browser (<800 KB) sebelum dikirim ke Supabase Storage.
 * Pelacakan status (*Menunggu Verifikasi*, *Sedang Diproses*, *Selesai*) disertai tanggapan resmi pemerintah desa.
 
+### 7. 🗺️ Peta Wilayah Interaktif
+* Peta batas wilayah Desa Khepong Jaya berbasis **MapLibre GL JS** dengan data GeoJSON lokal.
+* Dilengkapi mode layar penuh, legenda, dan tampilan responsif; dimuat dinamis (*lazy load*) agar beranda tetap ringan.
+
+### 8. 🏛️ Struktur Organisasi Desa Interaktif
+* Halaman `/pemerintahan` menampilkan bagan hierarki Kepala Desa, BPD, Sekretaris Desa, KAUR, KASI, dan KADUS lengkap dengan nama, NIP, masa jabatan, dan dusun.
+* Dilengkapi **Mode Bagan ↔ Daftar Grid**, zoom (`−`/`+`/`Ctrl + scroll`), geser (*pan*), sorot jalur koordinasi saat kartu dipilih, serta tombol **Unduh Bagan (PDF)** ukuran A4 landscape.
+* Dikelola penuh dari menu **Perangkat Desa** di Admin Panel: tambah/edit/hapus, kelompok struktur otomatis (KAUR/KASI/KADUS/BPD/Lainnya), urutan kartu, status tampil/sembunyi, dan foto (upload WebP atau URL). Perubahan langsung tampil di web publik, dengan tata letak bagan yang menyesuaikan jumlah personel serta *empty state* bila belum ada data aktif.
+
+### 9. ✨ Animasi Interaktif & Aksesibel
+* *Splash screen*, transisi, hero slider, dan *scroll reveal* menggunakan **GSAP + ScrollTrigger + SplitText**.
+* Seluruh animasi menghormati preferensi `prefers-reduced-motion` dan elemen interaktif mendukung navigasi keyboard.
+
 ---
 
 ## 🛠️ Tech Stack
@@ -69,6 +82,9 @@ Seluruh elemen website—mulai dari identitas desa, warna tema CSS, susunan menu
 | **Framework** | Next.js 15 (App Router & Server Actions) |
 | **Frontend Library** | React 19, Lucide React Icons |
 | **Styling** | Tailwind CSS & Dynamic CSS Variables |
+| **Animasi** | GSAP 3 (ScrollTrigger & SplitText) |
+| **Peta Interaktif** | MapLibre GL JS + GeoJSON lokal |
+| **Grafik/Statistik** | Recharts |
 | **Database** | Supabase PostgreSQL (JSONB + Relational) |
 | **Keamanan** | Supabase Auth & PostgreSQL Row Level Security (RLS) |
 | **Penyimpanan Berkas** | Supabase Storage (`desa-media` bucket) |
@@ -80,15 +96,14 @@ Seluruh elemen website—mulai dari identitas desa, warna tema CSS, susunan menu
 
 ```text
 ├── app/
-│   ├── (public)/                 # Halaman portal warga
-│   │   ├── page.tsx              # Beranda (Hero Slider, Kades, Stats, Feed)
-│   │   ├── berita/               # Berita & agenda kegiatan
-│   │   ├── apbdes/               # Transparansi realisasi anggaran
-│   │   ├── umkm/                 # Katalog produk & UMKM lokal
-│   │   ├── pemerintahan/         # Struktur organisasi aparatur desa
-│   │   ├── galeri/               # Dokumentasi foto & video kegiatan
-│   │   ├── pengaduan/            # Form aspirasi & pelacak tindak lanjut
-│   │   └── [slug]/               # Catch-all Dynamic Page Builder
+│   ├── page.tsx                  # Beranda (Hero Slider, Kades, Statistik, APBDes, Peta, Feed)
+│   ├── berita/                   # Berita & agenda kegiatan
+│   ├── apbdes/                   # Transparansi realisasi anggaran
+│   ├── umkm/                     # Katalog produk & UMKM lokal
+│   ├── pemerintahan/             # Struktur organisasi aparatur desa (bagan interaktif)
+│   ├── galeri/                   # Dokumentasi foto & video kegiatan
+│   ├── pengaduan/                # Form aspirasi & pelacak tindak lanjut
+│   ├── [slug]/                   # Catch-all Dynamic Page Builder
 │   ├── admin/                    # Panel pengelola desa (Protected)
 │   │   ├── settings/             # Visual theme color picker & menu builder
 │   │   ├── homepage/             # Urutan slider & sambutan kades
@@ -96,7 +111,7 @@ Seluruh elemen website—mulai dari identitas desa, warna tema CSS, susunan menu
 │   │   ├── berita/               # CRUD warta berita & kategori
 │   │   ├── apbdes/               # CRUD pos anggaran & realisasi
 │   │   ├── umkm/                 # CRUD produk UMKM & nomor WA
-│   │   ├── aparatur/             # CRUD perangkat & pejabat desa
+│   │   ├── aparatur/             # Kelola perangkat desa & struktur organisasi publik
 │   │   ├── pengaduan/            # Verifikasi & tanggapan laporan warga
 │   │   └── media/                # Supabase Storage Media Library
 │   ├── login/                    # Autentikasi administrator
@@ -105,12 +120,21 @@ Seluruh elemen website—mulai dari identitas desa, warna tema CSS, susunan menu
 ├── components/
 │   ├── blocks/                   # BlockRenderer untuk halaman dinamis
 │   ├── home/                     # Seksi beranda utama
-│   └── public/                   # Navbar dinamis & Footer desa
+│   ├── apbdes/                   # Tampilan transparansi anggaran
+│   ├── pemerintahan/             # Bagan struktur organisasi interaktif (SVG + GSAP + PDF)
+│   ├── admin/                    # Komponen UI panel admin
+│   ├── complaints/               # Formulir aspirasi & pengaduan
+│   ├── motion/                   # Animasi scroll GSAP
+│   └── public/                   # Navbar, Footer, PageHero, Splash Screen & Peta Wilayah
 ├── lib/
 │   ├── actions/mutations.ts      # Server Actions (Mutasi DB + revalidatePath)
 │   ├── data/api.ts               # Data fetcher dengan fallback data aman
+│   ├── motion/                   # Setup GSAP, event splash & reduced-motion
 │   ├── supabase/                 # Supabase client, server, & middleware
-│   └── utils/compression.ts      # Kompresor WebP otomatis sisi browser
+│   └── utils/                    # Kompresi WebP, validasi gambar & klasifikasi struktur desa
+├── scripts/
+│   ├── seed-supabase.mjs         # Sinkronisasi data resmi & seed idempoten
+│   └── setup-admin.mjs           # Pembuatan akun super admin
 ├── public/
 │   └── logo.png                  # Lambang resmi Kabupaten Pesawaran
 └── supabase/
