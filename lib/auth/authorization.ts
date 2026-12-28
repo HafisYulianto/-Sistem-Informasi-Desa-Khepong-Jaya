@@ -35,7 +35,7 @@ export const SUPER_ADMIN_ROLES = ['super_admin'] as const satisfies readonly Adm
 
 export async function requireSuperAdminPage() {
   try {
-    await requireRole(SUPER_ADMIN_ROLES);
+    return await requireRole(SUPER_ADMIN_ROLES);
   } catch {
     notFound();
   }

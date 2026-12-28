@@ -4,6 +4,39 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { CONTENT_EDITOR_ROLES, requireRole, SUPER_ADMIN_ROLES } from '@/lib/auth/authorization';
 
+export async function updateCmsRole(
+  _previous: { success: boolean; message: string },
+  formData: FormData,
+) {
+  const id = formData.get('profileId');
+  const role = formData.get('role');
+  if (typeof id !== 'string' || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id) ||
+      (role !== '' && role !== 'editor' && role !== 'super_admin')) {
+    return { success: false, message: 'Akun atau role tidak valid.' };
+  }
+
+  try {
+    const { userId } = await requireRole(SUPER_ADMIN_ROLES);
+    if (id.toLowerCase() === userId.toLowerCase()) {
+      return { success: false, message: 'Role akun sendiri tidak dapat diubah.' };
+    }
+
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({ role: role || null })
+      .eq('id', id)
+      .select('id')
+      .maybeSingle();
+
+    if (error || !data) return { success: false, message: 'Role tidak dapat diperbarui.' };
+    revalidatePath('/admin/settings');
+    return { success: true, message: 'Role akun diperbarui.' };
+  } catch {
+    return { success: false, message: 'Akses ditolak atau role tidak dapat diperbarui.' };
+  }
+}
+
 export async function saveSiteSettings(key: string, value: any) {
   try {
     await requireRole(SUPER_ADMIN_ROLES);

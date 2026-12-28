@@ -26,6 +26,8 @@ yarn-error.log*
 .env
 .env.*
 !.env.example
+!.env.staging.example
+/.supabase-staging/
 
 # vercel
 .vercel
