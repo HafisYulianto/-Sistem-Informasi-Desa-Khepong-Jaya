@@ -19,6 +19,7 @@ import {
   KATEGORI_LOKASI,
   TITIK_LOKASI_PENTING,
   getGoogleMapsUrl,
+  type KategoriLokasi,
 } from '@/lib/data/peta-lokasi';
 
 // Koordinat pusat poligon resmi Desa Khepong Jaya (KODE_DESA: 1809052025) — format [lng, lat]
@@ -118,11 +119,13 @@ function createPoiElement(color: string): HTMLDivElement {
 export interface PetaWilayahMapProps {
   isFullscreen: boolean;
   onGeoJsonStatusChange?: (available: boolean) => void;
+  selectedKategori?: KategoriLokasi | 'semua';
 }
 
 export default function PetaWilayahMap({
   isFullscreen,
   onGeoJsonStatusChange,
+  selectedKategori = 'semua',
 }: PetaWilayahMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -359,7 +362,12 @@ export default function PetaWilayahMap({
     const markers: Marker[] = [];
     const popups: Popup[] = [];
 
-    TITIK_LOKASI_PENTING.forEach((lokasi) => {
+    const visibleLocations =
+      selectedKategori === 'semua'
+        ? TITIK_LOKASI_PENTING
+        : TITIK_LOKASI_PENTING.filter((lokasi) => lokasi.kategori === selectedKategori);
+
+    visibleLocations.forEach((lokasi) => {
       const meta = KATEGORI_LOKASI[lokasi.kategori];
       const element = createPoiElement(meta.color);
       element.setAttribute('role', 'button');
@@ -377,7 +385,8 @@ export default function PetaWilayahMap({
         .setHTML(
           `<div style="font-family:var(--font-sans);line-height:1.4">
             <div style="font-weight:800;font-size:12px;color:#0f172a">${escapeHtml(lokasi.nama)}</div>
-            <div style="font-size:10px;color:#64748b;margin-top:2px">${escapeHtml(meta.label)} &bull; Klik buka Google Maps</div>
+            <div style="font-size:10px;color:#64748b;margin-top:2px">${escapeHtml(meta.label)}${lokasi.sumber ? ` &bull; ${escapeHtml(lokasi.sumber)}` : ''}</div>
+            <div style="font-size:10px;color:#059669;margin-top:2px;font-weight:600">Klik buka Google Maps</div>
           </div>`
         );
       popups.push(popup);
@@ -423,7 +432,7 @@ export default function PetaWilayahMap({
       popups.forEach((popup) => popup.remove());
       markers.forEach((marker) => marker.remove());
     };
-  }, [mapReady]);
+  }, [mapReady, selectedKategori]);
 
   // Label titik tengah desa sebagai fallback jika GeoJSON belum tersedia.
   useEffect(() => {

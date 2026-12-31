@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import {
+  BookOpen,
   Building2,
   Compass,
   Download,
   ExternalLink,
+  Fuel,
   GraduationCap,
   Map,
   MapPin,
@@ -14,10 +16,12 @@ import {
   Minimize2,
   Navigation,
   Stethoscope,
+  TreePine,
 } from 'lucide-react';
 import type { PetaWilayahMapProps } from './PetaWilayahMap';
 import {
   KATEGORI_LOKASI,
+  LOKASI_MENUNGGU_KOORDINAT,
   TITIK_LOKASI_PENTING,
   getGoogleMapsUrl,
   type KategoriLokasi,
@@ -27,7 +31,15 @@ const KATEGORI_ICON: Record<KategoriLokasi, typeof Building2> = {
   pemerintahan: Building2,
   kesehatan: Stethoscope,
   pendidikan: GraduationCap,
+  ibadah: BookOpen,
+  fasilitas: Fuel,
+  tpu: TreePine,
 };
+
+const ACTIVE_CATEGORIES: Array<KategoriLokasi | 'semua'> = [
+  'semua',
+  ...Array.from(new Set(TITIK_LOKASI_PENTING.map((lokasi) => lokasi.kategori))),
+];
 
 const PetaWilayahMap = dynamic<PetaWilayahMapProps>(
   () => import('./PetaWilayahMap'),
@@ -56,6 +68,12 @@ export default function PetaWilayah() {
   const cardRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [hasGeoJson, setHasGeoJson] = useState(false);
+  const [selectedKategori, setSelectedKategori] = useState<KategoriLokasi | 'semua'>('semua');
+
+  const filteredLocations =
+    selectedKategori === 'semua'
+      ? TITIK_LOKASI_PENTING
+      : TITIK_LOKASI_PENTING.filter((lokasi) => lokasi.kategori === selectedKategori);
 
   const handleGeoJsonStatus = useCallback((available: boolean) => {
     setHasGeoJson(available);
@@ -133,6 +151,7 @@ export default function PetaWilayah() {
           <PetaWilayahMap
             isFullscreen={isFullscreen}
             onGeoJsonStatusChange={handleGeoJsonStatus}
+            selectedKategori={selectedKategori}
           />
 
           {/* Action Bar */}
@@ -205,8 +224,30 @@ export default function PetaWilayah() {
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600">
               <MapPin className="h-3 w-3 text-primary" />
-              {TITIK_LOKASI_PENTING.length} Lokasi
+              {filteredLocations.length} Lokasi
             </span>
+          </div>
+
+          {/* Filter kategori */}
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            {ACTIVE_CATEGORIES.map((kat) => {
+              const isActive = selectedKategori === kat;
+              const label = kat === 'semua' ? 'Semua' : KATEGORI_LOKASI[kat].label;
+              return (
+                <button
+                  key={kat}
+                  type="button"
+                  onClick={() => setSelectedKategori(kat)}
+                  className={`rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
+                    isActive
+                      ? 'border-primary bg-primary text-white shadow-sm'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-primary/30 hover:text-primary'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
 
           <div
@@ -215,7 +256,7 @@ export default function PetaWilayah() {
             data-stagger-step="0.06"
             className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
           >
-            {TITIK_LOKASI_PENTING.map((lokasi) => {
+            {filteredLocations.map((lokasi) => {
               const meta = KATEGORI_LOKASI[lokasi.kategori];
               const Icon = KATEGORI_ICON[lokasi.kategori];
               return (
@@ -245,6 +286,11 @@ export default function PetaWilayah() {
                     <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
                       {lokasi.alamat}
                     </p>
+                    {lokasi.sumber && (
+                      <p className="mt-1.5 text-[10px] font-semibold text-slate-400">
+                        Sumber: {lokasi.sumber}
+                      </p>
+                    )}
                   </div>
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-primary">
                     <Navigation className="h-3 w-3" />
@@ -255,6 +301,37 @@ export default function PetaWilayah() {
               );
             })}
           </div>
+
+          {LOKASI_MENUNGGU_KOORDINAT.length > 0 && (
+            <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-4">
+              <p className="text-xs font-bold text-slate-700">
+                Lokasi Terdata (Menunggu Titik GPS Eksak)
+              </p>
+              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {LOKASI_MENUNGGU_KOORDINAT.map((lokasi) => {
+                  const meta = KATEGORI_LOKASI[lokasi.kategori];
+                  const Icon = KATEGORI_ICON[lokasi.kategori];
+                  return (
+                    <div
+                      key={lokasi.id}
+                      className="flex items-start gap-3 rounded-xl border border-slate-200/70 bg-white px-3.5 py-2.5"
+                    >
+                      <span
+                        className={`mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg ${meta.iconBgClass}`}
+                      >
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold text-slate-800">{lokasi.nama}</p>
+                        <p className="text-[11px] text-slate-500">{lokasi.alamat}</p>
+                        <p className="mt-0.5 text-[10px] text-slate-400">{lokasi.catatan}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* 4 Summary Info Cards */}
